@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>가로등 아래의 편지</title>
+<meta name="claude:search" content="눈 내리는 겨울 숲을 배경으로 한 TRPG풍 텍스트 RPG입니다. 능력치와 배경, 특기를 정해 캐릭터를 만들고, 주사위 판정과 간단한 전투로 사건을 풀며 가방·퀘스트·도감·칭호를 모읍니다. 실시간 함께하기 방에서 진행자와 모험가가 채팅과 주사위를 나누고, 유튜브 배경음악을 틀 수 있습니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Nanum+Pen+Script&family=Song+Myung&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 겨울밤 동화 + TRPG 시트의 또렷함. 사건은 짧고 긴장되게.
+   IDEA: 가로등 아래에서 펼친 모험가 수첩. 장면, 시트, 가방이 한 권에.
+   PICTURE: 장소마다 바뀌는 눈 내리는 숲 장면, 판정 때는 큰 주사위.
+   COLOUR and TYPE: 소나무빛 밤, 가로등 금빛, 눈의 흰색, 칭호와 위험은 호랑가시 붉은색. Song Myung 제목, Gowun Batang 본문, Nanum Pen Script 편지.
+   LAYOUT: 상단 상태줄, 장면 그림, 본문 카드, 가로로 넘기는 메뉴 탭. */
+:root{color-scheme:dark;--bg:#0b1511;--card:rgba(19,34,28,.9);--line:#2c403a;--ink:#eef3f1;--dim:#a9bab3;--gold:#ffd27a;--holly:#d0434b;--rose:#ff9aa1;--paper:#e8ecef;--field:#0d1914;--ok:#8fd19e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(120% 80% at 50% 0%,#1a2f27 0%,var(--bg) 60%) fixed;color:var(--ink);font:17px/1.7 "Gowun Batang",serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+.stage{position:relative;z-index:1;max-width:820px;margin:0 auto;padding:0 max(4vw,14px) 120px}
+.panel{display:none;animation:fade .5s ease both}.panel.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:8px 22px;border:1px solid var(--gold);background:rgba(255,210,122,.08);color:var(--gold);border-radius:999px;cursor:pointer}
+.btn:hover,.btn:focus-visible{background:rgba(255,210,122,.2);outline:none;box-shadow:0 0 0 3px rgba(255,210,122,.3)}
+.btn.ghost{border-color:#4a5a54;color:var(--dim);background:transparent}
+.btn.sm{min-height:38px;padding:4px 14px;font-size:15px}
+.center{text-align:center}.note{font-size:13px;color:var(--dim);text-align:center;margin-top:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:12px}
+.art{height:clamp(170px,30vh,300px);position:relative;margin:0 calc(-1*max(4vw,14px))}
+.art svg{position:absolute;inset:0;width:100%;height:100%}
+.place{position:absolute;left:0;right:0;bottom:8px;text-align:center;font:400 clamp(21px,4vw,27px)/1.2 "Song Myung",serif;text-shadow:0 2px 12px #000}
+h1{font:400 clamp(40px,8vw,56px)/1.05 "Song Myung",serif;margin:6px 0;text-align:center;text-wrap:balance;text-shadow:0 0 28px rgba(255,210,122,.35)}
+.sub{text-align:center;color:var(--dim);margin:0 0 24px;font-size:15px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,4vw,26px)}
+.card h2{font:400 26px/1.2 "Song Myung",serif;margin:0 0 6px}
+.card h3{font:400 20px/1.3 "Song Myung",serif;margin:20px 0 8px;color:var(--gold)}
+.lead{color:var(--dim);margin:0 0 12px;font-size:15px}
+.lbl{display:block;font-weight:700;margin:16px 0 8px}
+input[type=text],input[type=number],select,textarea{width:100%;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid #3c524b;background:var(--field)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(255,210,122,.25)}
+</style>
+
+<canvas id="snow" aria-hidden="true"></canvas>
+<main class="stage">
+  <div class="art" aria-hidden="true">
+    <svg viewBox="0 0 600 360" preserveAspectRatio="xMidYMax slice">
+      <defs>
+        <radialGradient id="lg"><stop offset="0" stop-color="#ffe2a0" stop-opacity=".95"/><stop offset=".25" stop-color="#ffd27a" stop-opacity=".45"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient>
+        <linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dfe8ea"/><stop offset="1" stop-color="#9fb3b4"/></linearGradient>
+        <g id="pine"><path d="M0-120 30-70H14L40-30H18L48 10H-48L-18-30H-40L-14-70H-30Z" fill="#0e1f19"/><path d="M0-120 30-70H14L40-30H18L48 10H0Z" fill="#0a1813"/><path d="M-30-70h22l-8 4zM-40-30h24l-9 4z" fill="#c9d6d6" opacity=".55"/><rect x="-5" y="10" width="10" height="16" fill="#08110e"/></g>
+      </defs>
+      <rect id="sky" width="600" height="360" fill="#000" opacity="0"/>
+      <use href="#pine" transform="translate(70 300) scale(1.3)"/><use href="#pine" transform="translate(150 315) scale(.9)"/>
+      <use href="#pine" transform="translate(470 305) scale(1.15)"/><use href="#pine" transform="translate(545 320) scale(1.5)"/>
+      <circle id="glow" cx="300" cy="130" r="150" fill="url(#lg)" opacity=".2" style="transition:opacity 1.5s"/>
+      <path d="M0 325Q150 295 300 310T600 305V360H0Z" fill="url(#gr)"/>
+      <g id="a-lamp"><ellipse cx="300" cy="318" rx="70" ry="8" fill="#ffd27a" opacity=".18"/><rect x="295" y="150" width="10" height="168" fill="#1d2a26"/><rect x="300" y="150" width="5" height="168" fill="#33433e"/><path d="M284 318h32l-4-14h-24z" fill="#1d2a26"/><path d="M280 108h40l-6 42h-28z" fill="#ffe7ad" opacity=".9"/><path d="M276 108h48l-24-20z" fill="#1d2a26"/><path d="M278 105h44" stroke="#e8f0f0" stroke-width="4" stroke-linecap="round"/><rect x="318" y="290" width="22" height="16" rx="3" fill="#7d8a86"/></g>
+      <g id="a-creek" style="display:none"><path d="M120 300Q300 280 480 300Q300 330 120 300Z" fill="#bfe0ea" opacity=".85"/><path d="M200 298l40 6M330 290l30 10M260 306l50-4" stroke="#7fb3c4" stroke-width="2"/><path d="M150 296v-40M160 296v-30M440 300v-36M452 300v-26" stroke="#3b4a3f" stroke-width="3"/></g>
+      <g id="a-cave" style="display:none"><path d="M200 318Q200 170 300 160Q400 170 400 318Z" fill="#26302d"/><path d="M245 318Q245 225 300 215Q355 225 355 318Z" fill="#070b09"/><rect x="290" y="270" width="22" height="48" fill="#3a2a20"/></g>
+      <g id="a-hill" style="display:none"><path d="M0 330L300 200L600 330Z" fill="#cfdbdc"/><g fill="#6d7d7b"><ellipse cx="250" cy="300" rx="7" ry="4"/><ellipse cx="272" cy="284" rx="7" ry="4"/><ellipse cx="294" cy="266" rx="7" ry="4"/><ellipse cx="316" cy="250" rx="7" ry="4"/><ellipse cx="338" cy="234" rx="7" ry="4"/></g></g>
+      <g id="a-badger" style="display:none"><path d="M150 318Q170 230 260 250Q330 200 450 318Z" fill="#2e261f"/><circle cx="300" cy="290" r="28" fill="#ffcf7a"/><circle cx="300" cy="290" r="28" fill="none" stroke="#5a3d25" stroke-width="5"/><circle cx="300" cy="290" r="80" fill="url(#lg)" opacity=".7"/></g>
+      <g id="a-wolf" style="display:none"><path d="M230 300l20-50 30-10 20-25 8 18 22 8-10 14 30 25 10 20z" fill="#1a1f1e"/><circle cx="300" cy="232" r="3" fill="#ffd27a"/></g>
+    </svg>
+    <div class="place" id="placeName"></div>
+  </div>
+
+  <section class="panel on" id="p-title">
+    <h1>가로등 아래의 편지</h1>
+    <p class="sub">나니아 팬 TRPG · 제1장 베타</p>
+    <div class="row">
+      <button class="btn" id="startBtn">옷장 문을 연다</button>
+      <button class="btn ghost" id="gmBtn">진행자(GM)로 입장</button>
+    </div>
+    <p class="note" id="returnNote">소리가 나요. 이어폰을 끼면 더 좋아요.</p>
+  </section>
+
+<style>
+.story{min-height:8em;font-size:clamp(17px,2.4vw,19px);text-align:center;padding:8px 4px;cursor:pointer;outline:none}
+.story .big{font:400 clamp(30px,6vw,42px)/1.2 "Song Myung",serif;color:var(--gold)}
+.cursor{color:var(--gold);animation:blink 1s steps(2) infinite}@keyframes blink{50%{opacity:0}}
+</style>
+  <section class="panel" id="p-story">
+    <div class="story" id="story" role="button" tabindex="0" aria-live="polite"></div>
+    <div class="row"><button class="btn ghost sm" id="skipBtn">프롤로그 건너뛰기</button></div>
+  </section>
+
+<style>
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.opt{text-align:start;min-height:48px;padding:10px 12px;border-radius:10px;border:1px solid #3c524b;background:var(--field);cursor:pointer;font-size:15px;line-height:1.4}
+.opt b{display:block}.opt small{display:block;color:var(--dim);font-size:13px}
+.opt[aria-pressed=true]{border-color:var(--gold);background:rgba(255,210,122,.12)}
+.pts{display:grid;gap:6px}
+.pt{display:grid;grid-template-columns:4.5em 1fr auto;align-items:center;gap:10px;padding:6px 10px;border-radius:10px;background:var(--field);border:1px solid #2f433d}
+.pt b{font-family:"Song Myung",serif;font-weight:400;font-size:19px}.pt small{color:var(--dim);font-size:13px;line-height:1.35}
+.step{display:flex;align-items:center;gap:6px}.step button{width:38px;height:38px;border-radius:50%;border:1px solid #4a5a54;background:transparent;cursor:pointer;font-size:18px}
+.step button:disabled{opacity:.3;cursor:default}.step output{width:1.6em;text-align:center;font-size:20px;color:var(--gold)}
+.err{color:#ff9a9f;font-size:14px;min-height:1.4em;margin:10px 0 0}
+@media(max-width:600px){.opts{grid-template-columns:1fr}.pt{grid-template-columns:3.8em 1fr auto}}
+</style>
+  <section class="panel" id="p-make">
+    <div class="card">
+      <h2>모험가 시트</h2>
+      <p class="lead">1940년, 런던에서 시골로 피란 온 아이. 주머니엔 늘 새총이 있다.</p>
+      <div class="opts"><div><label class="lbl" for="nm">이름</label><input type="text" id="nm" maxlength="12" placeholder="예: 에벌린" autocomplete="off"></div>
+      <div><label class="lbl" for="age">나이</label><select id="age"><option>10</option><option>11</option><option selected>12</option><option>13</option></select></div></div>
+      <span class="lbl">배경 <small style="color:var(--dim);font-weight:400">능력치 하나에 +1</small></span><div class="opts" id="bgs"></div>
+      <span class="lbl">능력치 <small style="color:var(--dim);font-weight:400" id="ptLeft"></small></span><div class="pts" id="pts"></div>
+      <span class="lbl">특기 <small style="color:var(--dim);font-weight:400">관련 판정에 +3</small></span><div class="opts" id="skills"></div>
+      <span class="lbl">가방 속 소중한 물건 <small style="color:var(--dim);font-weight:400">특수 능력</small></span><div class="opts" id="keeps"></div>
+      <p class="err" id="err"></p>
+      <div class="center"><button class="btn" id="makeBtn">가로등 쪽으로 걸어간다</button></div>
+    </div>
+  </section>
+
+<style>
+.hud{position:sticky;top:0;z-index:4;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr) auto;gap:8px 14px;align-items:center;padding:8px 12px;margin:0 0 10px;background:rgba(11,21,17,.94);border:1px solid var(--line);border-radius:12px;font-size:13px;backdrop-filter:blur(6px)}
+.who b{font-size:16px}.who .ttl{display:block;color:var(--rose);font-size:13px}
+.meter{height:7px;border-radius:9px;background:#26302d;overflow:hidden;margin-top:3px}.meter i{display:block;height:100%;transition:width .5s}
+#hHpB{background:linear-gradient(90deg,#d0434b,#ff9aa1)}#hWarmB{background:linear-gradient(90deg,#6aa9c9,#ffd27a)}
+.when{text-align:end;white-space:nowrap;color:var(--dim)}.when b{color:var(--gold);font-weight:400;font-size:15px;display:block}
+@media(max-width:600px){.hud{grid-template-columns:1fr 1fr}.when{text-align:start}}
+.tabs{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 8px;margin:0 0 10px;scrollbar-width:thin}
+.tab{flex:none;scroll-snap-align:start;position:relative;min-height:42px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:#0f1c17;color:var(--dim);cursor:pointer;font-size:15px}
+.tab[aria-selected=true]{border-color:var(--gold);color:var(--gold)}
+.tab .dot{position:absolute;top:4px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--holly)}
+.view{display:none}.view.on{display:block}
+.scene p{margin:0 0 .75em}.say{color:var(--gold)}.sys{color:var(--ok);font-size:15px}
+.choices{display:grid;gap:8px;margin-top:16px}
+.ch{text-align:start;min-height:48px;padding:10px 16px;border-radius:10px;border:1px solid #3c524b;background:var(--field);cursor:pointer;line-height:1.5}
+.ch:hover,.ch:focus-visible{border-color:var(--gold);outline:none}
+.ch .ck{display:inline-block;margin-inline-start:6px;padding:0 8px;border-radius:999px;background:#22332d;color:var(--gold);font-size:13px;white-space:nowrap}
+</style>
+  <section class="panel" id="p-game">
+    <div class="hud" id="hud">
+      <div class="who"><b id="hName"></b><span class="ttl" id="hTitle"></span></div>
+      <div>체력 <span id="hHp"></span><div class="meter"><i id="hHpB"></i></div></div>
+      <div>체온 <span id="hWarm"></span><div class="meter"><i id="hWarmB"></i></div></div>
+      <div class="when"><b id="hDay"></b>Lv.<span id="hLv"></span> · 소문 <span id="hFrag"></span></div>
+    </div>
+    <nav class="tabs" role="tablist" id="tabs"></nav>
+    <div class="card">
+      <div class="view on" id="v-scene"><div class="scene" id="scene"></div><div id="dice"></div><div class="choices" id="choices"></div></div>
+      <div class="view" id="v-sheet"></div>
+      <div class="view" id="v-bag"></div>
+      <div class="view" id="v-quest"></div>
+      <div class="view" id="v-map"></div>
+      <div class="view" id="v-codex"></div>
+      <div class="view" id="v-mail"></div>
+      <div class="view" id="v-title"></div>
+      <div class="view" id="v-party"></div>
+      <div class="view" id="v-log"></div>
+      <div class="view" id="v-help"></div>
+    </div>
+  </section>
+
+<style>
+.dice{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;margin:14px 0 4px;padding:14px;border-radius:12px;background:#0d1914;border:1px solid #2f433d}
+.d20{width:76px;height:76px;display:grid;place-items:center;clip-path:polygon(50% 0,93% 25%,93% 75%,50% 100%,7% 75%,7% 25%);background:linear-gradient(160deg,#ffe7ad,#c9973f);color:#1b140a;font:400 32px "Song Myung",serif}
+.d20.roll{animation:spin .7s ease-out}@keyframes spin{from{transform:rotate(-540deg) scale(.6)}to{transform:none}}
+.d20.crit{background:linear-gradient(160deg,#fff,#ffd27a);box-shadow:0 0 30px #ffd27a}.d20.fum{background:linear-gradient(160deg,#9aa,#455)}
+.dres b{font:400 22px "Song Myung",serif}.dres .okt{color:var(--ok)}.dres .not{color:var(--rose)}.dres small{display:block;color:var(--dim);font-size:14px}
+.fight{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}
+.fc{padding:12px;border-radius:12px;background:#0d1914;border:1px solid #2f433d}.fc b{font-family:"Song Myung",serif;font-weight:400;font-size:19px}
+.flog{font-size:15px;color:var(--dim);min-height:3em}
+.travel .bar{height:10px;border-radius:9px;background:#26302d;overflow:hidden;margin:12px 0 6px}.travel .bar i{display:block;height:100%;background:var(--gold);width:0;transition:width .25s linear}
+</style>
+
+<style>
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tile{padding:12px 14px;border-radius:10px;border:1px solid #2f433d;background:var(--field);line-height:1.45}
+.tile b{display:block;font-family:"Song Myung",serif;font-weight:400;font-size:19px}.tile small{color:var(--dim);font-size:13px;display:block}
+.tile.lock{opacity:.5}.tile.done b{color:var(--ok)}
+.sheetStats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;text-align:center}
+.sheetStats div{padding:10px 4px;border-radius:10px;background:var(--field);border:1px solid #2f433d}
+.sheetStats b{display:block;font:400 28px/1.1 "Song Myung",serif;color:var(--gold)}.sheetStats small{color:var(--dim);font-size:13px}
+.sheetStats button{margin-top:4px;width:34px;height:34px;border-radius:50%;border:1px solid var(--gold);background:transparent;color:var(--gold);cursor:pointer}
+.xp{height:8px;border-radius:9px;background:#26302d;overflow:hidden;margin:4px 0 2px}.xp i{display:block;height:100%;background:var(--gold)}
+.mapl{display:grid;gap:8px}
+.mp{display:grid;grid-template-columns:1fr auto;gap:2px 12px;text-align:start;padding:12px 16px;border-radius:10px;border:1px solid #3c524b;background:var(--field);cursor:pointer}
+.mp:disabled{cursor:default;opacity:.55}.mp.here{border-color:var(--gold)}.mp span{color:var(--dim);font-size:14px;white-space:nowrap}.mp small{grid-column:1/-1;color:var(--dim);font-size:13px}
+.letter{background:var(--paper);color:#1e2a33;border-radius:4px;padding:clamp(18px,5vw,32px);margin:10px 0 14px;transform:rotate(-.5deg);font:400 clamp(21px,4vw,25px)/1.55 "Nanum Pen Script",cursive;background-image:repeating-linear-gradient(transparent 0 37px,#c9d3da 37px 38px)}
+.letter p{margin:0 0 .5em}.letter .sign{text-align:right}
+.blot{display:inline-block;width:40px;height:30px;border-radius:50% 40% 55% 45%;background:#1e2a33;vertical-align:middle}
+.pill{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}.pill button{min-height:40px;padding:4px 14px;border-radius:999px;border:1px solid #3c524b;background:var(--field);cursor:pointer}
+.pill button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+.tt{text-align:start;padding:12px 14px;border-radius:10px;border:1px solid #3c524b;background:var(--field);cursor:pointer;line-height:1.4}
+.tt b{display:block;color:var(--rose);font-weight:400;font-family:"Song Myung",serif;font-size:19px}.tt small{color:var(--dim);font-size:13px}
+.tt.eq{border-color:var(--holly);background:rgba(208,67,75,.1)}.tt:disabled{cursor:default;opacity:.5}.tt:disabled b{color:var(--dim)}
+.logl{list-style:none;margin:0;padding:0;font-size:15px}.logl li{padding:7px 0;border-bottom:1px dashed var(--line)}.logl time{color:var(--gold);font-size:13px;display:block}
+.help h3:first-child{margin-top:0}.help p,.help li{font-size:16px}.help ul{padding-inline-start:1.2em}
+@media(max-width:600px){.grid2{grid-template-columns:1fr}.sheetStats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+
+<style>
+.feed{height:300px;overflow-y:auto;padding:10px 12px;border-radius:10px;background:#0a1410;border:1px solid #2f433d;font-size:15px}
+.feed div{margin:0 0 8px;line-height:1.5}.feed .n{color:var(--gold)}.feed .ooc{color:var(--dim)}.feed .narr{color:#cfe3ff;font-style:italic;border-left:2px solid #6aa9c9;padding-left:8px}
+.feed .roll{color:var(--ok)}.feed .roll.f{color:var(--rose)}.feed .sysm{color:var(--dim);font-size:13px}
+.req{margin:10px 0;padding:12px;border-radius:10px;border:1px solid var(--gold);background:rgba(255,210,122,.07)}
+.chatrow{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:8px}
+.gmbox{margin-top:14px;padding:12px;border-radius:12px;border:1px dashed #6aa9c9}
+.party{display:grid;gap:6px;margin:8px 0}.party .tile{padding:8px 12px}
+</style>
+</main>
+
+<style>
+.toast{position:fixed;left:50%;top:14px;z-index:9;transform:translate(-50%,-30px);opacity:0;transition:.45s;background:#140f10;border:1px solid var(--holly);border-radius:12px;padding:8px 20px;text-align:center;box-shadow:0 10px 30px #000;max-width:90vw;pointer-events:none}
+.toast.on{transform:translate(-50%,0);opacity:1}.toast small{display:block;color:var(--dim);font-size:12px}.toast b{color:var(--rose);font:400 20px "Song Myung",serif}
+.music{position:fixed;left:12px;bottom:12px;z-index:8;width:min(300px,calc(100vw - 24px));background:rgba(11,21,17,.96);border:1px solid var(--line);border-radius:12px;font-size:14px;box-shadow:0 10px 30px #000}
+.music:not([open]){width:auto}.music summary{cursor:pointer;padding:10px 14px;list-style:none;color:var(--gold)}.music summary::-webkit-details-marker{display:none}
+.music .in{padding:0 12px 12px}.music #yt{width:200px;height:113px;margin:6px 0;background:#000;border-radius:6px;overflow:hidden}
+.music .r{display:flex;gap:6px;align-items:center;margin-top:6px}.music input[type=range]{flex:1}
+.modal{position:fixed;inset:0;z-index:10;display:none;place-items:center;background:rgba(0,0,0,.6);padding:16px}.modal.on{display:grid}
+.modal .card{max-width:520px;width:100%}
+.end{text-align:center}.bow{width:min(320px,80%);margin:10px auto 0;display:block;opacity:0;transition:opacity 2.5s}.bow.show{opacity:1}
+.chap{font:400 clamp(32px,6vw,44px)/1.1 "Song Myung",serif;margin:14px 0 6px}
+</style>
+<div class="toast" id="toast" role="status"></div>
+
+<details class="music" id="music">
+  <summary id="musicSum">배경음악 ▸</summary>
+  <div class="in">
+    <label class="lbl" for="ytUrl" style="margin:4px 0 6px">유튜브 링크</label>
+    <input type="text" id="ytUrl" placeholder="https://www.youtube.com/watch?v=…">
+    <div id="yt"></div>
+    <div class="r"><button class="btn sm" id="ytPlay">재생</button><button class="btn ghost sm" id="ytStop">멈춤</button><input type="range" id="ytVol" min="0" max="100" value="40" aria-label="음량"></div>
+    <div class="r"><button class="btn ghost sm" id="ytShare" style="flex:1">함께하기 상대에게도 틀기</button></div>
+    <p id="ytMsg" style="margin:6px 0 0;color:var(--dim);font-size:13px">링크를 넣고 재생을 누르세요. 반복 재생돼요.</p>
+  </div>
+</details>
+
+<div class="modal" id="guide" role="dialog" aria-modal="true" aria-labelledby="gT">
+  <div class="card"><h2 id="gT"></h2><div id="gB"></div><div class="row"><button class="btn ghost sm" id="gSkip">닫기</button><button class="btn sm" id="gNext">다음</button></div></div>
+</div>
+
+<div class="modal" id="endM">
+  <div class="card end">
+    <div id="bells" style="min-height:3.5em"></div>
+    <svg class="bow" id="bow" viewBox="0 0 320 160" aria-label="석궁의 실루엣">
+      <path d="M40 80H285" stroke="#2f3d38" stroke-width="12" stroke-linecap="round"/><path d="M40 80H285" stroke="#ffd27a" stroke-width="1" opacity=".5"/>
+      <path d="M95 20Q120 80 95 140" fill="none" stroke="#2f3d38" stroke-width="9" stroke-linecap="round"/><path d="M95 20L60 80L95 140" fill="none" stroke="#7d8a86" stroke-width="1.5"/>
+      <path d="M285 80l-18-8v16z" fill="#2f3d38"/><path d="M150 86v34h22" fill="none" stroke="#2f3d38" stroke-width="10" stroke-linecap="round"/>
+    </svg>
+    <div class="chap">다음 장 · 선물</div>
+    <p style="color:var(--dim);margin:0">언젠가, 당신의 손에 꼭 맞는 무기가 도착합니다.</p>
+    <p>제1장 베타는 여기까지예요. 가로등 우체통을 확인해 보세요.</p>
+    <div class="row"><button class="btn" id="endClose">숲으로 돌아가기</button></div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
+<script>
+addEventListener('DOMContentLoaded',()=>{
+const $=id=>document.getElementById(id);
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='narnia-trpg-v3';
+const FAST=location.hash.includes('fast');
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const R=n=>1+Math.floor(Math.random()*n);
+let st=(()=>{try{return JSON.parse(localStorage.getItem(KEY))||null}catch(e){return null}})();
+let GMODE=false;
+const save=()=>{if(GMODE||!st)return;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+
+/* ---------- 눈 ---------- */
+const cv=$('snow'),cx=cv.getContext('2d');let fl=[],dens=40,W=0,H=0;
+const size=()=>{W=cv.width=innerWidth;H=cv.height=innerHeight};size();addEventListener('resize',size);
+const mk=()=>({x:Math.random()*W,y:-10,r:Math.random()*2.4+.6,v:Math.random()*.6+.35,d:Math.random()*7});
+for(let i=0;i<dens;i++){const f=mk();f.y=Math.random()*H;fl.push(f)}
+const tick=()=>{cx.clearRect(0,0,W,H);while(fl.length<dens)fl.push(mk());cx.fillStyle='rgba(240,246,248,.85)';
+  for(const f of fl){f.y+=f.v;f.d+=.01;f.x+=Math.sin(f.d)*.4;cx.beginPath();cx.arc(f.x,f.y,f.r,0,7);cx.fill()}
+  fl=fl.filter(f=>f.y<H+10);if(!still)requestAnimationFrame(tick)};tick();
+
+/* ---------- 효과음 ---------- */
+let ac=null;
+const audio=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){ac=null}};
+const tone=(t,f,v=.1,len=1.1,type='sine')=>{if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+len+.1)};
+const sfx={
+  chime(){if(!ac)return;const n=ac.currentTime+.05;[784,988,1319].forEach((f,i)=>tone(n+i*.12,f,.08,1))},
+  dice(){if(!ac)return;const n=ac.currentTime;for(let i=0;i<7;i++)tone(n+i*.07,300+Math.random()*400,.05,.08,'triangle')},
+  hit(){if(!ac)return;tone(ac.currentTime,110,.15,.25,'square')},
+  jingle(){if(!ac)return;const n=ac.currentTime+.1;for(let i=0;i<14;i++){const t=n+i*.14+Math.random()*.04;tone(t,2200+Math.random()*900,.09);tone(t+.02,3300+Math.random()*700,.07)}}
+};
+
+/* ---------- 데이터 ---------- */
+const STATS={str:['힘','얼음 깨기, 버티기, 체력'],agi:['민첩','새총, 달리기, 숨기'],wis:['지혜','살펴보기, 눈치, 불 피우기'],cou:['용기','무서운 것 앞에서 버티기'],cha:['매력','말 걸기, 동물과 친해지기']};
+const BGS={dock:['부두 노동자의 아이','str','템스강 부두에서 아버지 일을 도왔다.'],alley:['골목대장','agi','런던 뒷골목을 누비던 날쌘 아이.'],clock:['시계공의 아이','wis','작은 부품을 들여다보며 자랐다.'],vicar:['목사관의 아이','cha','손님이 끊이지 않던 집에서 자랐다.']};
+const SKILLS={sling:['새총 명중','새총 판정 +3, 새총 피해 +1'],sneak:['은신','숨기 판정 +3'],look:['관찰','살펴보기 판정 +3'],talk:['설득','말하기 판정 +3'],aid:['응급처치','회복 아이템 효과 2배']};
+const KEEPS={watch:['아빠의 회중시계','하루 한 번, 실패한 판정을 다시 굴린다'],photo:['동생과 찍은 사진','쓰러질 때 한 번, 체력 1로 버틴다'],map:['접힌 런던 지도','이동할 때 체온이 덜 떨어진다']};
+const ITEMS={bread:['빵','체력 3 회복',{hp:3}],herb:['약초','체력 4 회복',{hp:4}],tea:['따뜻한 차','체온 25 회복',{warm:25}],honey:['꿀 과자','체력 2, 체온 10 회복',{hp:2,warm:10}],scarf:['빨간 목도리','착용 중. 이동할 때 체온이 덜 떨어진다'],fang:['늑대 송곳니','전리품. 언젠가 쓸모가 있을지도'],order:['체포 명령서','빈 동굴에서 찾은 쪽지'],sling:['새총','기본 무기. 피해 1~4']};
+const PL={lamp:['가로등 공터'],creek:['얼어붙은 개울'],cave:['바위 아래 빈 동굴'],hill:['발자국 언덕길'],badger:['쓰러진 참나무 굴'],stone:['남쪽 돌 언덕']};
+const PHASE=['새벽','아침','한낮','해질녘','밤'];
+const TI={wardrobe:['옷장을 연 아이','나니아에 처음 발을 디뎠다'],rescuer:['작은 구조자','얼음에 갇힌 여우를 구했다'],dancer:['얼음 위의 춤꾼','언 개울 위에서 미끄러졌다'],curious:['호기심 많은 손님','빈 동굴의 모든 것을 살펴봤다'],wolf:['늑대를 따돌린 자','늑대 몰래 대화를 엿들었다'],slayer:['늑대 사냥꾼','새총 하나로 늑대를 쫓아냈다'],caught:['숨바꼭질 실패','늑대에게 들켰다'],hint:['편지가 알려준 길','편지 속 조언으로 위기를 넘겼다'],penpal:['가로등 우체부','가로등 아래로 답장을 보냈다'],snow:['눈밭에서 잠든 아이','쓰러졌다가 깨어났다'],crit:['운명의 주사위','주사위에서 20이 나왔다'],fumble:['그런 날도 있다','주사위에서 1이 나왔다'],night:['밤길의 아이','밤에 숲을 걸었다'],lv3:['제법인데?','레벨 3이 되었다'],guest:['겨울의 손님','제1장을 마쳤다']};
+const FR={fox:'여우의 소문',cave:'빈 동굴의 명령서',wolf:'늑대의 대화'};
+const CODEX={lamp:['가로등','숲 한가운데 홀로 선 가로등. 누가, 언제 세웠는지 아무도 모른다. 이상하게도 꺼지지 않는다.'],fox:['말하는 여우 토비','개울가에 사는 새끼 여우. 겁이 많지만 소문엔 누구보다 빠르다.'],wolves:['비밀경찰 늑대','"여왕"을 섬기는 늑대들. 바람을 거스르는 냄새엔 둔하다.'],witch:['하얀 마녀','스스로를 나니아의 여왕이라 부른다. 숲을 백 년 겨울에 가두었다.'],him:['그분','숲의 동물들이 이름을 낮춰 부르는 존재. 그분이 움직이면 겨울이 녹는다고 한다.'],badger:['오소리 할멈','쓰러진 참나무 굴의 주인. 빈손 손님은 받지 않지만, 한번 들인 손님은 끝까지 지킨다.'],hoof:['작은 발굽 자국','숲 곳곳에 남은 작고 둥근 발굽 자국. 당신을 따라다니는 것 같다.'],cave:['빈 동굴의 주인','책과 차를 좋아하던 누군가. 여왕의 경찰에게 끌려갔다.']};
+
+/* ---------- 공통 ---------- */
+const toast=(a,b)=>{const t=$('toast');t.innerHTML='<small>'+esc(a)+'</small><b>'+esc(b)+'</b>';t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),1700)};
+const queue=[];let qBusy=false;
+const note=(a,b)=>{queue.push([a,b]);while(queue.length>3)queue.shift();if(!qBusy)pump()};
+const pump=()=>{if(!queue.length){qBusy=false;return}qBusy=true;const [a,b]=queue.shift();toast(a,b);setTimeout(pump,1800)};
+const when=()=>st.day+'일째 '+PHASE[st.ph];
+const log=m=>{st.log.unshift({t:when(),m});st.log=st.log.slice(0,80)};
+const title=k=>{if(st.titles.includes(k))return;st.titles.push(k);if(!st.eq)st.eq=k;log('칭호 〈'+tName(k)+'〉 획득');sfx.chime();note('칭호 획득',tName(k))};
+const tName=k=>TI[k]?TI[k][0]:(st.custom.find(c=>c.k===k)||{n:'?'}).n;
+const codex=k=>{if(st.codex.includes(k))return;st.codex.push(k);note('도감 등록',CODEX[k][0])};
+const frag=k=>{if(st.frag.includes(k))return;st.frag.push(k);log('소문 조각 「'+FR[k]+'」');xp(30);note('소문 조각 '+st.frag.length+'/3',FR[k])};
+const give=(k,n=1)=>{st.inv[k]=(st.inv[k]||0)+n;note('획득',ITEMS[k][0]+(n>1?' ×'+n:''))};
+const has=k=>(st.inv[k]||0)>0;
+const hpMax=()=>8+st.s.str*2+(st.lv-1)*2;
+const xpNeed=()=>[0,100,250,450,700][st.lv]||9999;
+const xp=n=>{st.xp+=n;while(st.xp>=xpNeed()){st.xp-=xpNeed();st.lv++;st.pts++;st.hp=hpMax();sfx.chime();note('레벨 업!','Lv.'+st.lv+' · 능력치 포인트 +1');log('레벨 '+st.lv+' 달성');if(st.lv>=3)title('lv3')}};
+const heal=n=>{st.hp=Math.min(hpMax(),st.hp+n)};
+const warm=n=>{st.warm=Math.max(0,Math.min(100,st.warm+n))};
+const hurt=n=>{st.hp-=n;sfx.hit();if(st.hp<=0&&st.keep==='photo'&&!st.f.photo){st.f.photo=true;st.hp=1;note('사진을 꼭 쥐었다','체력 1로 버텼다')}};
+const advance=(n=1)=>{st.ph+=n;while(st.ph>4){st.ph-=5;st.day++}if(st.ph===4)$('sky').setAttribute('opacity',.35);else $('sky').setAttribute('opacity',st.ph===0?.2:0)};
+const N=()=>esc(st.name);const KP=()=>KEEPS[st.keep][0];
+const setArt=loc=>{['lamp','creek','cave','hill','badger','wolf'].forEach(k=>$('a-'+k).style.display=k===loc?'':'none');$('placeName').textContent=loc&&PL[loc]?PL[loc][0]:'';$('glow').setAttribute('opacity',loc==='lamp'?.9:loc==='badger'?.1:.25)};
+const show=id=>document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id===id));
+
+/* ---------- 판정 ---------- */
+const mod=(s,k)=>(st.s[s]||0)+(k&&st.skill===k?3:0);
+function roll(s,dc,k,label){const d=R(20),m=mod(s,k),tot=d+m,ok=d===20||(d!==1&&tot>=dc);
+  if(d===20)title('crit');if(d===1)title('fumble');xp(ok?15:5);
+  label=label||STATS[s][0]+' 판정';const r={d,m,tot,dc,ok,s,label};net.send({t:'roll',name:st.name,label:label||STATS[s][0]+' 판정',d,m,tot,dc,ok});feed('roll',r,true);return r}
+function diceHTML(r,extra=''){return `<div class="dice"><div class="d20 roll${r.d===20?' crit':r.d===1?' fum':''}">${r.d}</div><div class="dres"><b class="${r.ok?'okt':'not'}">${r.d===20?'대성공!':r.d===1?'대실패…':r.ok?'성공':'실패'}</b><small>${esc(STATS[r.s][0])} 판정 · 목표 ${r.dc} · 굴림 ${r.d} + 보정 ${r.m} = ${r.tot}</small>${extra}</div></div>`}
+
+/* ---------- 편지 ---------- */
+const LET=[
+ {ok:()=>st.f.l1,t:'첫 편지',b:()=>`<p>${N()}에게.</p><p>이 편지가 정말 너한테 닿을지 모르겠어. 가로등 아래 돌 틈에 편지를 넣어 두면, 언젠가 바깥에서 온 아이가 읽게 될 거라는 얘기를 들었거든.</p><p>여긴 아주 오랫동안 겨울이야. 크리스마스조차 오지 않는 겨울. 그런데 요즘 숲에 소문이 돌아. 누군가 오고 있대.</p><p>늑대들한테는 절대 네 이름을 말하지 마.</p><p class="sign">— 가로등 숲의 누군가가</p>`},
+ {ok:()=>st.f.l1&&st.frag.length>=1,t:'두 번째 편지',on:()=>{st.f.hint=true;codex('wolves')},b:()=>`<p>${N()}, 아직 숲에 있구나.</p><p>하나 알려 줄게. 늑대들은 개울 쪽에서 불어오는 바람엔 코가 둔해져. 언덕길에 간다면 꼭 바람 아래쪽으로 돌아서 가.</p><p>…내가 이걸 어떻게 아냐고? 그건 묻지 말아 줘. 아직은.</p><p class="sign">— 가로등 숲의 누군가가</p>`},
+ {ok:()=>st.f.done,t:'세 번째 편지',b:()=>`<p>${N()}에게.</p><p>오소리 할멈네에 있다는 얘기 들었어. 정말 다행이야.</p><p>지난번부터 말 못 한 게 있었지. 사실 나는, 너를 찾으라는 명령을 받았었어. 누구한테서냐면 <span class="blot"></span></p><p class="sign">— 가로등 숲의 누군가가</p>`}];
+const mailAv=()=>LET.map((l,i)=>l.ok()?i:-1).filter(i=>i>=0);
+const mailNew=()=>mailAv().some(i=>!st.read.includes(i));
+
+/* ---------- 장면 ---------- */
+const C=(t,go,iff)=>({t,go,iff});
+const K=(t,s,dc,k,ok,no,iff)=>({t,ck:{s,dc,k,ok,no},iff});
+const SC={
+ lamp_first:()=>({p:['가로등 불빛 아래 섰다. 뒤를 돌아보니 옷장 문은 어디에도 없다. 끝없는 소나무와 발목까지 쌓인 눈뿐.','주머니 속 새총이 손끝에 걸린다. 일단, 돌아갈 길을 찾아야 한다.','<span class="sys">선택지 옆의 표시는 판정이에요. 주사위(20면체)를 굴려 능력치를 더한 값이 목표 이상이면 성공해요.</span>'],c:[K('가로등 기둥을 살펴본다','wis',6,'look','lamp_stone','lamp_stone'),C('주변을 둘러본다','lamp_look')]}),
+ lamp_stone:()=>({on:()=>{if(!st.f.l1){st.f.l1=true;codex('lamp');log('가로등 아래에서 편지를 발견했다.')}},p:['기둥 아래, 눈에 반쯤 묻힌 돌 틈에 접힌 종이가 끼어 있다. 누군가 남긴 편지다.','<span class="sys">편지함에 편지가 들어왔어요. 읽는 건 자유예요.</span>'],c:[C('주변을 둘러본다','lamp_look',()=>!st.f.looked),C('공터로','lamp')]}),
+ lamp_look:()=>({on:()=>{if(!st.f.looked){st.f.looked=true;log('숲으로 난 세 갈래 길을 발견했다.')}},p:['눈밭에 길이 세 갈래로 나 있다.','서쪽에서는 얼음 갈라지는 소리. 북쪽 바위 아래엔 작은 동굴 입구. 동쪽 언덕으로는 개보다 훨씬 큰 발자국.','<span class="sys">지도가 열렸어요. 퀘스트 탭에서 목표를 확인할 수 있어요.</span>'],c:[C('가로등 기둥을 살펴본다','lamp_stone',()=>!st.f.l1),C('지도를 펼친다','#map')]}),
+ lamp:()=>({p:[st.f.done?'가로등은 오늘도 혼자 불을 밝힌다. 오소리 할멈의 굴이 있으니 이제 이 숲이 조금 덜 무섭다.':'가로등은 여전히 혼자 불을 밝히고 있다. 이 숲에서 유일하게 따뜻해 보이는 빛.',st.frag.length<3?'숲의 소문을 모으면 이 겨울에 대해 알게 될지도 모른다.':'소문 세 조각이 모였다. 토비가 말한 쓰러진 참나무 굴로 가 보자.'],c:[C('가로등 기둥을 살펴본다','lamp_stone',()=>!st.f.l1),C('주변을 둘러본다','lamp_look',()=>!st.f.looked),C('가로등 아래서 쉰다 (시간이 흐른다)','lamp_rest'),C('지도를 펼친다','#map',()=>st.f.looked)]}),
+ lamp_rest:()=>({on:()=>{advance();heal(3);warm(15);log('가로등 아래서 쉬었다.')},p:['가로등에 등을 기대고 잠시 눈을 붙였다. 유리 너머 불꽃이 작게 흔들린다.','<span class="sys">체력 +3, 체온 +15. 시간이 흘러 '+PHASE[st.ph]+'이 되었다.</span>'],c:[C('일어난다','lamp')]}),
+
+ creek:()=>st.f.fox?({p:['개울은 조용하다. 토비의 작은 발자국이 갈대숲으로 이어진다. 얼음은 거울처럼 매끈하다.'],c:[K('얼음 위를 미끄러져 본다','agi',10,null,'creek_slide','creek_slip',()=>!st.f.slid),K('갈대숲을 뒤진다','wis',12,'look','creek_herb','creek_noherb',()=>!st.f.herb),C('지도를 펼친다','#map')]})
+   :({p:[st.f.tried?'여우는 아직 얼음 틈에서 버둥거리고 있다.':'개울은 단단히 얼어 있다. 그때, 갈대 사이에서 가느다란 울음소리가 들렸다.'],c:[C('소리 나는 쪽으로 간다','creek_fox'),C('못 들은 척 지나간다','#map')]}),
+ creek_fox:()=>({on:()=>{st.f.tried=true;codex('fox')},p:['붉은 털의 새끼 여우가 얼음 틈에 뒷다리가 끼어 있다.','<span class="say">"사, 사람이다… 진짜 사람 아이야…!"</span> 여우가 말을 했다.'],c:[K('맨손으로 얼음을 깬다','str',11,null,'creek_save','creek_f1'),K('새총으로 얼음 틈을 맞힌다','agi',12,'sling','creek_save','creek_f2'),K('"가만있어, 도와줄게" 하고 달랜다','cha',11,'talk','creek_save','creek_f3'),C('물러난다','#map')]}),
+ creek_f1:()=>({on:()=>{hurt(2);warm(-8)},p:['얼음은 생각보다 단단했다. 손가락이 빨갛게 얼었다.','<span class="sys">체력 -2, 체온 -8</span>'],c:[C('다시 시도한다','creek_fox'),C('물러난다','#map')]}),
+ creek_f2:()=>({p:['돌멩이가 얼음 위를 미끄러져 갈대숲으로 사라졌다. 여우가 움찔했다.'],c:[C('다시 시도한다','creek_fox'),C('물러난다','#map')]}),
+ creek_f3:()=>({p:['<span class="say">"으아아, 가까이 오지 마!"</span> 여우가 더 세게 버둥거린다.'],c:[C('다시 시도한다','creek_fox'),C('물러난다','#map')]}),
+ creek_save:()=>({on:()=>{if(!st.f.fox){st.f.fox=true;frag('fox');title('rescuer');give('herb');codex('him');log('여우 토비를 구했다.')}},p:['쩍 소리와 함께 얼음이 갈라졌다. 여우가 몸을 털며 펄쩍 뛰었다.','<span class="say">"고, 고마워! 난 토비야. 근데 너, 늑대들한테 들키면 큰일 나. 여왕님이 인간 아이를 찾고 있거든."</span>','<span class="say">"강 건너 할머니들이 그러는데, 그분이 움직이고 계신대. 남쪽 돌 언덕에서 봄 냄새가 났대."</span>','<span class="say">"갈 데 없으면 쓰러진 참나무 굴의 오소리 할멈을 찾아가. 근데 할멈은 빈손 손님은 안 받아. 소문 세 개쯤은 들고 가야 해. 아, 이거 받아. 엄마가 준 약초야."</span>','<span class="sys">지도에 쓰러진 참나무 굴이 표시됐어요.</span>'],c:[C('지도를 펼친다','#map')]}),
+ creek_slide:()=>({on:()=>{st.f.slid=true;title('dancer')},p:['쭈우욱. 반대편 끝까지 한 번에 미끄러졌다. 런던을 떠난 뒤 처음으로 크게 웃었다. 갈대숲 어딘가에서 토비가 박수를 쳤다.'],c:[C('개울가로','creek')]}),
+ creek_slip:()=>({on:()=>{st.f.slid=true;hurt(1);title('dancer')},p:['쭉 미끄러지다 그대로 엉덩방아. 아프지만 웃음이 터졌다. 토비가 킥킥댄다.','<span class="sys">체력 -1</span>'],c:[C('개울가로','creek')]}),
+ creek_herb:()=>({on:()=>{st.f.herb=true;give('herb')},p:['눈 밑에서 아직 시들지 않은 약초 한 줌을 찾았다.'],c:[C('개울가로','creek')]}),
+ creek_noherb:()=>({on:()=>{st.f.herb=true;warm(-5)},p:['한참 뒤졌지만 언 갈대뿐이다. 손만 시리다.','<span class="sys">체온 -5</span>'],c:[C('개울가로','creek')]}),
+
+ cave:()=>({on:()=>codex('hoof'),p:['바위 틈에 작은 동굴 입구. 나무 문은 반쯤 부서져 열려 있다. 입구 눈 위에 작은 발굽 자국이 찍혀 있다.','안은 누군가 살던 집이다. 아주 최근까지.'].concat(CAVE.every(c=>st.f['c_'+c[0]])?['더 살펴볼 것은 없다. 이 집의 주인이 무사하기를.']:['무엇부터 살펴볼까.']),c:CAVE.filter(c=>!st.f['c_'+c[0]]).map(c=>c[2]).concat([C('동굴을 나선다','#map')])}),
+ cave_tea:()=>insp('tea',['식탁 위 찻잔 두 개. 차는 얼음처럼 식었다. 찬장 구석에서 꿀 과자 봉지를 찾았다.'],()=>give('honey')),
+ cave_book:()=>insp('book',['책장 가득 낡은 책들. 『인간은 신화인가?』라는 제목이 눈에 띈다.','이 집 주인은 인간을 본 적이 없었나 보다.']),
+ cave_fire1:()=>insp('fire',['재 속 숯에 바람을 불어 넣자 작은 불꽃이 살아났다. 물을 데워 따뜻한 차도 한 잔 만들었다.','<span class="sys">체온 +30, 따뜻한 차 획득</span>'],()=>{warm(30);give('tea')}),
+ cave_fire0:()=>insp('fire',['연기만 피어오르고 불은 붙지 않았다. 그래도 남은 온기에 손을 쬐었다.','<span class="sys">체온 +10</span>'],()=>warm(10)),
+ cave_scarf:()=>insp('scarf',['의자 등받이에 걸린 빨간 목도리. 길고 따뜻하다. 잠깐만 빌리기로 했다.','<span class="sys">빨간 목도리를 둘렀어요. 이동할 때 체온이 덜 떨어져요.</span>'],()=>give('scarf')),
+ cave_chair:()=>insp('chair',['뒤집힌 의자. 바닥엔 커다란 발톱 자국. 그 아래 구겨진 쪽지.','<span class="say">"여왕 폐하의 명으로 이 집의 주인을 체포함. 반역자를 숨기는 자 역시 같은 벌을 받으리라. — 비밀경찰대장"</span>'],()=>{give('order');frag('cave');codex('cave');codex('witch')}),
+
+ hill:()=>st.frag.includes('wolf')?({on:()=>{setArt('hill');if(!st.f.top){st.f.top=true;log('언덕 꼭대기에서 남쪽 돌 언덕을 보았다.')}},p:['언덕 꼭대기에 오르니 숲 남쪽이 내려다보인다.','작은 언덕 위, 커다란 돌 무더기. 왠지 그쪽 하늘만 조금 덜 차갑다.','<span class="sys">지도에 남쪽 돌 언덕이 표시됐어요.</span>'],c:[C('지도를 펼친다','#map')]})
+   :({on:()=>{setArt('wolf');codex('wolves')},p:['언덕길의 커다란 발자국을 따라가자, 바위 너머에서 낮게 으르렁거리는 목소리가 들린다.','늑대 두 마리. 하나는 거대하고, 하나는 앳된 정찰병이다.'],c:[K('눈 더미 뒤에 엎드려 숨는다','agi',13,'sneak','hill_ok','hill_found'),K('새총으로 반대편 나무를 맞혀 주의를 돌린다','agi',12,'sling','hill_ok','hill_found'),C('바람 아래쪽, 개울 방향으로 돌아간다 (편지의 조언)','hill_wind',()=>st.f.hint),K('숨을 고르고 당당히 엿듣는다','cou',15,null,'hill_ok','hill_found'),C('물러난다','#map')]}),
+ hill_wind:()=>({on:()=>{title('hint')},p:['편지에 적힌 대로 바람 아래쪽으로 돌았다. 늑대들은 코를 킁킁대면서도 끝내 이쪽을 보지 못했다.'],c:[C('귀를 기울인다','hill_ok')]}),
+ hill_ok:()=>({on:()=>{frag('wolf');title('wolf')},p:['늑대들의 대화가 또렷이 들린다.','<span class="say">"여왕님이 찾으시는 건 인간 아이 넷이야. 아담의 아들 둘, 이브의 딸 둘."</span>','<span class="say">"그런데 이상하지 않아? 숲 서쪽에서… 다섯 번째 인간 냄새가 난단 말이야."</span>','등골이 서늘해졌다. 다섯 번째. 그건 분명 나다. 늑대들은 북쪽으로 사라졌다.'],c:[C('언덕 꼭대기에 올라 본다','hill'),C('지도를 펼친다','#map')]}),
+ hill_found:()=>({on:()=>{title('caught')},p:['눈 밟는 소리가 너무 컸다. 앳된 정찰병 늑대가 홱 돌아보았다.','<span class="say">"냄새가 난다 했지! 인간의 새끼다!"</span>','거대한 늑대는 여왕에게 알리러 달려가고, 정찰병이 이빨을 드러낸 채 다가온다.'],c:[C('싸운다!','#fight')]}),
+ hill_win:()=>({on:()=>{frag('wolf');title('slayer');give('fang');log('늑대 정찰병을 쫓아냈다.')},p:['정찰병이 깨갱거리며 달아났다. 도망치며 무언가를 떨어뜨렸다. 여왕의 문장이 찍힌 쪽지다.','<span class="say">"수색 명령: 인간 아이 넷. 아담의 아들 둘, 이브의 딸 둘. 추가 보고: 서쪽 숲에 다섯 번째 냄새 있음."</span>','다섯 번째. 그건 분명 나다.'],c:[C('언덕 꼭대기에 올라 본다','hill'),C('지도를 펼친다','#map')]}),
+ hill_lose:()=>({on:()=>{st.loc='lamp';setArt('lamp')},p:['정신없이 도망쳤다. 정신을 차려 보니 가로등 불빛 아래다. 늑대는 숲 경계까지는 쫓아오지 않았다.','<span class="sys">언제든 다시 도전할 수 있어요.</span>'],c:[C('숨을 고른다','lamp')]}),
+
+ badger:()=>st.f.done?({on:()=>{heal(99);warm(100)},p:['둥근 문 너머로 스튜 냄새가 난다. 오소리 할멈이 "또 왔냐" 하며 의자를 내준다.','<span class="sys">체력과 체온이 모두 회복됐어요.</span>'],c:[C('지도를 펼친다','#map')]})
+   :({p:['쓰러진 참나무 뿌리 사이에 작고 둥근 문. 굴뚝에서 연기가 가늘게 피어오른다.','문을 두드리자 쉰 목소리가 들린다. <span class="say">"누구냐. 빈손이면 돌아가라."</span>'],c:[C('모은 소문 세 가지를 전한다','badger_in')]}),
+ badger_in:()=>({on:()=>{heal(99);warm(100);codex('badger');log('오소리 할멈의 굴에 들어갔다.')},p:['하얀 줄무늬 얼굴의 늙은 오소리가 안경 너머로 당신을 훑어본다. 따뜻한 스튜가 앞에 놓였다.','<span class="say">"백 년이다. 이 숲이 겨울에 갇힌 지. 스스로를 여왕이라 부르는 마녀가 그렇게 만들었지. 그런데 옛 노래가 있단다. 케어 파라벨의 네 왕좌에 아담의 아들 둘과 이브의 딸 둘이 앉는 날, 겨울도 끝난다고."</span>','할멈이 숟가락을 내려놓았다. <span class="say">"그런데 다섯 번째라고? 너는 그 넷이 아니구나. 그럼 너는… 누구지?"</span>'],c:[C('"모르겠어요. 그냥 집에 가고 싶어요."','badger_n1'),K('가방 속 소중한 물건을 꺼내 보인다','cha',10,'talk','badger_n2','badger_n2'),C('"저도 이 숲을 돕고 싶어요."','badger_n3')]}),
+ badger_n1:()=>night('<span class="say">"그 마음 안다. 하지만 이 숲에 떨어진 데엔 다 이유가 있는 법이야."</span>'),
+ badger_n2:()=>night('할멈은 '+esc(KP())+'을(를) 오래 들여다보았다. <span class="say">"…바깥 세상의 물건이로구나. 잘 간직해라. 언젠가 이게 너를 증명해 줄 게다."</span>'),
+ badger_n3:()=>night('<span class="say">"허, 겁도 없는 녀석. 좋다. 그 말, 잊지 마라. 곧 지켜야 할 날이 올 테니."</span>'),
+
+ faint:()=>({on:()=>{st.hp=Math.ceil(hpMax()/2);st.warm=50;st.loc='lamp';setArt('lamp');title('snow');codex('hoof');advance()},p:['다리에 힘이 풀린다. 눈이 이렇게 포근했던가…','…눈을 떠 보니 가로등 아래다. 누군가 덮어 준 낡은 담요가 어깨에 걸쳐 있다. 눈 위엔 작은 발굽 자국만 남아 있다.','<span class="sys">체력과 체온이 절반쯤 회복됐어요.</span>'],c:[C('일어난다','lamp')]})
+};
+const CAVE=[['tea','',C('식탁과 찬장을 살펴본다','cave_tea')],['book','',C('책장을 살펴본다','cave_book')],['fire','',K('벽난로 불씨를 살린다','wis',11,'look','cave_fire1','cave_fire0')],['scarf','',C('의자에 걸린 목도리를 본다','cave_scarf')],['chair','',C('뒤집힌 의자를 살펴본다','cave_chair')]];
+function insp(k,p,fx){return{on:()=>{if(!st.f['c_'+k]){st.f['c_'+k]=true;if(fx)fx();if(CAVE.every(c=>st.f['c_'+c[0]]))title('curious')}},p,c:[C('다른 것도 살펴본다','cave',()=>CAVE.some(c=>!st.f['c_'+c[0]])),C('동굴을 나선다','#map')]}}
+function night(line){return{on:()=>{if(!st.f.done){st.f.done=true;log('제1장 완료.');xp(60)}},p:[line,'그날 밤, 벽난로 옆에서 담요를 덮고 누웠다. 런던을 떠난 뒤 처음으로 마음 놓고 눈을 감는다.','그런데 잠이 들 무렵, 멀리서…'],c:[C('귀를 기울인다','#end')]}}
+
+/* ---------- 전투 ---------- */
+const FOES={scout:{n:'늑대 정찰병',hp:9,ac:11,atk:3,dmg:4}};
+function fightStart(){st.fight={k:'scout',hp:FOES.scout.hp,log:['정찰병이 으르렁거리며 다가온다.'],guard:false};save();renderFight()}
+function renderFight(){const F=st.fight,E=FOES[F.k];setArt('wolf');
+  $('scene').innerHTML=`<div class="fight"><div class="fc"><b>${N()}</b><div>체력 ${st.hp}/${hpMax()}</div><div class="meter"><i style="width:${Math.max(0,st.hp/hpMax()*100)}%;background:linear-gradient(90deg,#d0434b,#ff9aa1)"></i></div></div><div class="fc"><b>${E.n}</b><div>체력 ${F.hp}/${E.hp}</div><div class="meter"><i style="width:${F.hp/E.hp*100}%;background:#9aa"></i></div></div></div><div class="flog">${F.log.slice(-3).map(esc).join('<br>')}</div>`;
+  const items=['bread','herb','honey'].filter(has);
+  const acts=[{t:'새총을 쏜다',ck:'민첩'+(st.skill==='sling'?' +3':''),a:'shoot'},{t:'고함을 질러 겁준다',ck:'용기 13',a:'scare'},{t:'눈 속으로 몸을 낮춘다 (방어)',a:'guard'},{t:'도망친다',ck:'민첩 12',a:'run'}].concat(items.map(k=>({t:ITEMS[k][0]+' 먹기 ('+st.inv[k]+')',a:'use:'+k})));
+  $('choices').innerHTML=acts.map((x,i)=>`<button class="ch" data-i="${i}">${x.t}${x.ck?'<span class="ck">'+x.ck+'</span>':''}</button>`).join('');
+  $('choices').onclick=e=>{const b=e.target.closest('.ch');if(b){audio();fightAct(acts[+b.dataset.i].a)}}}
+function fightAct(a){const F=st.fight,E=FOES[F.k];F.guard=false;let r,txt='';
+  if(a==='shoot'){r=roll('agi',E.ac,'sling','새총 공격');if(r.ok){let d=R(4)+(st.skill==='sling'?1:0)+(r.d===20?4:0);F.hp-=d;sfx.hit();txt='돌멩이가 정찰병의 코끝을 맞혔다! 피해 '+d}else txt='돌멩이가 빗나갔다.'}
+  else if(a==='scare'){r=roll('cou',13,null,'겁주기');if(r.ok&&F.hp<=5){F.hp=0;txt='고함 소리에 상처 입은 정찰병이 꼬리를 말았다!'}else if(r.ok){F.stun=true;txt='정찰병이 움찔하며 한 걸음 물러났다.'}else txt='목소리가 떨렸다. 늑대가 비웃는다.'}
+  else if(a==='guard'){F.guard=true;txt='눈 속으로 몸을 낮췄다.'}
+  else if(a==='run'){r=roll('agi',12,null,'도망');if(r.ok){st.fight=null;$('dice').innerHTML=diceHTML(r);go('hill_lose');return}txt='발이 눈에 빠졌다!'}
+  else if(a.startsWith('use:')){const k=a.slice(4);useItem(k);txt=ITEMS[k][0]+'을(를) 먹었다.'}
+  F.log.push(txt);
+  if(F.hp<=0){st.fight=null;xp(40);$('dice').innerHTML=r?diceHTML(r):'';go('hill_win');return}
+  if(F.stun){F.stun=false;F.log.push('정찰병은 머뭇거리며 공격하지 못했다.')}
+  else{const ar=R(20)+E.atk,def=10+st.s.agi+(F.guard?4:0);if(ar>=def){const d=R(E.dmg);hurt(d);F.log.push('정찰병의 이빨! 피해 '+d)}else F.log.push('정찰병의 공격을 피했다.')}
+  if(st.hp<=0){st.fight=null;$('dice').innerHTML='';go('faint');return}
+  save();hud();renderFight();$('dice').innerHTML=r?diceHTML(r):''}
+
+/* ---------- 이동 ---------- */
+function mapOpen(k){if(k==='lamp')return true;if(['creek','cave','hill'].includes(k))return st.f.looked;if(k==='badger')return st.f.fox;if(k==='stone')return st.f.top;return false}
+const FLAV={lamp:'멀리 금빛 점 하나. 가로등이다.',creek:'얼음 갈라지는 소리가 가까워진다.',cave:'바위 사이로 바람이 휘파람처럼 운다.',hill:'언덕이 가팔라진다. 어딘가에서 짐승 냄새가 난다.',badger:'참나무 숲은 조용하고, 어디선가 스튜 냄새가 난다.'};
+function depart(k){let cost=10-(has('scarf')?4:0)-(st.keep==='map'?3:0);if(st.ph===4){cost+=5;title('night')}warm(-cost);
+  if(st.warm<=0)hurt(2);st.travel={to:k,start:Date.now(),dur:FAST?600:3500};advance();log(PL[k][0]+'(으)로 출발');setArt(null);save();tab('scene');hud()}
+function renderTravel(){const t=st.travel;$('dice').innerHTML='';
+  $('scene').innerHTML=`<div class="travel"><p><b>${PL[t.to][0]}</b>(으)로 걷는 중… <span style="color:var(--dim)">${when()}</span></p><div class="bar"><i id="tb"></i></div><p style="color:var(--dim);font-style:italic">${FLAV[t.to]}</p></div>`;$('choices').innerHTML='';
+  clearInterval(renderTravel.h);const up=()=>{if(!st.travel){clearInterval(renderTravel.h);return}const r=Math.min(1,(Date.now()-t.start)/t.dur);$('tb')&&($('tb').style.width=r*100+'%');if(r>=1){clearInterval(renderTravel.h);arrive()}};up();renderTravel.h=setInterval(up,200)}
+function arrive(){const k=st.travel.to;st.travel=null;st.loc=k;setArt(k);if(st.hp<=0){go('faint');return}go(k)}
+
+/* ---------- 진행 ---------- */
+function go(id){if(id==='#map'){tab('map');return}if(id==='#end'){ending();return}if(id==='#fight'){fightStart();return}
+  st.sc=id;const s=SC[id]();if(s.on)s.on();if(st.hp<=0&&id!=='faint'){go('faint');return}save();renderScene(s);tab('scene');hud();syncStatus()}
+function renderScene(s){s=s||SC[st.sc]();if(st.fight){renderFight();return}
+  $('scene').innerHTML=s.p.filter(Boolean).map(t=>'<p>'+t+'</p>').join('');
+  const cs=s.c.filter(c=>!c.iff||c.iff());
+  $('choices').innerHTML=cs.map((c,i)=>`<button class="ch" data-i="${i}">${c.t}${c.ck?`<span class="ck">${STATS[c.ck.s][0]} ${c.ck.dc}${c.ck.k&&st.skill===c.ck.k?' · 특기':''}</span>`:''}</button>`).join('');
+  $('choices').onclick=e=>{const b=e.target.closest('.ch');if(!b)return;audio();const c=cs[+b.dataset.i];
+    if(c.ck){const r=roll(c.ck.s,c.ck.dc,c.ck.k);sfx.dice();doCheck(c,r)}else{$('dice').innerHTML='';go(c.go)}}}
+function doCheck(c,r){const canRe=!r.ok&&st.keep==='watch'&&st.f.watch!==st.day;
+  go(r.ok?c.ck.ok:c.ck.no);$('dice').innerHTML=diceHTML(r,canRe?'<button class="btn sm" id="reBtn" style="margin-top:8px">회중시계를 본다 · 다시 굴리기</button>':'');
+  if(canRe)$('reBtn').onclick=()=>{st.f.watch=st.day;const r2=roll(c.ck.s,c.ck.dc,c.ck.k,'다시 굴리기');sfx.dice();if(r2.ok){/* 되돌릴 수 없는 피해는 남지만 성공 장면으로 */go(c.ck.ok)}$('dice').innerHTML=diceHTML(r2)}}
+function useItem(k){const e=ITEMS[k][2];if(!e||!has(k))return;const x=st.skill==='aid'?2:1;if(e.hp)heal(e.hp*x);if(e.warm)warm(e.warm*x);st.inv[k]--;if(!st.inv[k])delete st.inv[k];log(ITEMS[k][0]+' 사용');save();hud()}
+
+/* ---------- 탭 ---------- */
+const TABS=[['scene','장면'],['sheet','캐릭터'],['bag','가방'],['quest','퀘스트'],['map','지도'],['codex','도감'],['mail','편지'],['title','칭호'],['party','함께하기'],['log','일지'],['help','도움말']];
+function buildTabs(){const list=GMODE?TABS.filter(t=>['party','help'].includes(t[0])):TABS;
+  $('tabs').innerHTML=list.map(t=>`<button class="tab" role="tab" data-v="${t[0]}" aria-selected="false">${t[1]}</button>`).join('')}
+$('tabs').addEventListener('click',e=>{const t=e.target.closest('.tab');if(t){audio();tab(t.dataset.v)}});
+function tab(v){document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.v===v));
+  document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));
+  ({map:renderMap,sheet:renderSheet,bag:renderBag,quest:renderQuest,codex:renderCodex,mail:renderMail,title:renderTitles,log:renderLog,help:renderHelp,party:renderParty}[v]||(()=>{}))();
+  if(v==='scene'&&st&&st.travel)renderTravel();hudDots()}
+
+function hud(){if(GMODE||!st)return;$('hName').textContent=st.name;$('hTitle').textContent=st.eq?'〈'+tName(st.eq)+'〉':'';
+  $('hHp').textContent=st.hp+'/'+hpMax();$('hHpB').style.width=Math.max(0,st.hp/hpMax()*100)+'%';$('hWarm').textContent=st.warm;$('hWarmB').style.width=st.warm+'%';
+  $('hDay').textContent=when();$('hLv').textContent=st.lv;$('hFrag').textContent=st.frag.length+'/3';hudDots()}
+function hudDots(){if(GMODE||!st)return;const set=(v,on)=>{const t=document.querySelector('.tab[data-v='+v+']');if(!t)return;const d=t.querySelector('.dot');if(on&&!d)t.insertAdjacentHTML('beforeend','<span class="dot"></span>');if(!on&&d)d.remove()};
+  set('mail',mailNew());set('sheet',st.pts>0);set('party',unreadParty)}
+
+function renderMap(){const v=$('v-map');if(!st.f.looked){v.innerHTML='<p>아직 주변을 둘러보지 않았다. 가로등 공터부터 살펴보자.</p>';return}
+  v.innerHTML='<p class="lead">이동하면 시간이 한 단계 흐르고 체온이 떨어져요. 밤길은 더 추워요.</p><div class="mapl">'+Object.keys(PL).filter(mapOpen).map(k=>{let n='',dis=false;const here=st.loc===k&&!st.travel;
+    if(k==='badger'&&st.frag.length<3&&!st.f.done){n='할멈은 빈손 손님을 받지 않는다. 소문 '+st.frag.length+'/3';dis=true}
+    if(k==='stone'){n='아직은 갈 수 없다. 다음 장에서.';dis=true}
+    if(st.travel||st.fight){dis=true}
+    if(here){n='지금 있는 곳 · 누르면 장면으로';dis=false}
+    return `<button class="mp${here?' here':''}" data-k="${k}" ${dis?'disabled':''}><b>${PL[k][0]}</b><span>${here||k==='stone'?'':'체온 -'+(10-(has('scarf')?4:0)-(st.keep==='map'?3:0)+(st.ph===4?5:0))}</span>${n?'<small>'+n+'</small>':''}</button>`}).join('')+'</div>';
+  v.onclick=e=>{const b=e.target.closest('.mp');if(!b||b.disabled)return;audio();const k=b.dataset.k;if(k===st.loc){go(k);return}$('dice').innerHTML='';depart(k)}}
+
+function renderSheet(){const s=st.s;$('v-sheet').innerHTML=`<h2>${N()} <small style="font-size:15px;color:var(--dim)">${st.age}세 · ${BGS[st.bg][0]}</small></h2>
+  <p class="lead">칭호 ${st.eq?'〈'+esc(tName(st.eq))+'〉':'없음'} · Lv.${st.lv}</p>
+  <div>경험치 ${st.xp}/${xpNeed()}<div class="xp"><i style="width:${st.xp/xpNeed()*100}%"></i></div></div>
+  ${st.pts?`<p class="sys">능력치 포인트 ${st.pts}개를 쓸 수 있어요. + 를 눌러 올리세요.</p>`:''}
+  <div class="sheetStats" style="margin-top:12px">${Object.keys(STATS).map(k=>`<div><small>${STATS[k][0]}</small><b>${s[k]}</b>${st.pts?`<button data-k="${k}" aria-label="${STATS[k][0]} 올리기">+</button>`:''}</div>`).join('')}</div>
+  <h3>능력치가 하는 일</h3><div class="grid2">${Object.keys(STATS).map(k=>`<div class="tile"><b>${STATS[k][0]} ${s[k]}</b><small>${STATS[k][1]}</small></div>`).join('')}</div>
+  <h3>특기와 소중한 물건</h3><div class="grid2"><div class="tile"><b>${SKILLS[st.skill][0]}</b><small>${SKILLS[st.skill][1]}</small></div><div class="tile"><b>${KEEPS[st.keep][0]}</b><small>${KEEPS[st.keep][1]}${st.keep==='watch'&&st.f.watch===st.day?' (오늘은 사용함)':''}${st.keep==='photo'&&st.f.photo?' (사용함)':''}</small></div></div>
+  <h3>파생 수치</h3><div class="grid2"><div class="tile"><b>체력 ${st.hp}/${hpMax()}</b><small>8 + 힘×2 + 레벨 보너스</small></div><div class="tile"><b>방어 ${10+s.agi}</b><small>10 + 민첩. 적의 공격 굴림이 이보다 낮으면 피한다</small></div></div>`;
+  $('v-sheet').onclick=e=>{const b=e.target.closest('button[data-k]');if(!b||!st.pts)return;st.s[b.dataset.k]++;st.pts--;if(b.dataset.k==='str')st.hp+=2;save();hud();renderSheet()}}
+
+function renderBag(){const ks=Object.keys(st.inv).filter(k=>st.inv[k]>0);
+  $('v-bag').innerHTML='<p class="lead">먹을 것은 누르면 바로 써요.'+(st.skill==='aid'?' 응급처치 특기로 회복량 2배.':'')+'</p><div class="grid2">'+ks.map(k=>`<div class="tile"><b>${ITEMS[k][0]}${st.inv[k]>1?' ×'+st.inv[k]:''}</b><small>${ITEMS[k][1]}</small>${ITEMS[k][2]?`<button class="btn sm" data-k="${k}" style="margin-top:8px" ${st.fight?'disabled':''}>사용</button>`:''}</div>`).join('')+'</div>';
+  $('v-bag').onclick=e=>{const b=e.target.closest('button[data-k]');if(!b)return;useItem(b.dataset.k);note('사용',ITEMS[b.dataset.k][0]);renderBag()}}
+
+function renderQuest(){const f=st.f,q=(t,d,done,sub)=>`<div class="tile${done?' done':''}"><b>${done?'✓ ':''}${t}</b><small>${d}</small>${sub||''}</div>`;
+  $('v-quest').innerHTML='<h3 style="margin-top:0">메인</h3><div class="grid2">'
+   +q('가로등 주변 살펴보기','어디로 가야 할지 둘러보자.',f.looked)
+   +q('숲의 소문 모으기 '+st.frag.length+'/3','개울, 동굴, 언덕에 단서가 있을 것 같다.',st.frag.length>=3,'<small>'+Object.keys(FR).map(k=>(st.frag.includes(k)?'● ':'○ ')+(st.frag.includes(k)?FR[k]:'???')).join('<br>')+'</small>')
+   +q('오소리 할멈 찾아가기','쓰러진 참나무 굴. 소문 세 개를 들고 가야 한다.',f.done)
+   +'</div><h3>서브</h3><div class="grid2">'
+   +(f.tried||f.fox?q('얼음 속의 울음소리','개울가에서 들린 울음소리의 주인을 도와주자.',f.fox):'')
+   +(f.c_book||f.c_tea||f.c_chair?q('빈 동굴의 주인','이 집에 살던 이는 어디로 갔을까.',f.c_chair):'')
+   +(f.l1?q('가로등 우체통','편지를 보내는 누군가의 정체는?',false,'<small>읽은 편지 '+st.read.length+'/3 · 다음 장에서 계속</small>'):'')
+   +'</div>'}
+
+function renderCodex(){$('v-codex').innerHTML='<p class="lead">만난 존재와 알게 된 것들. ('+st.codex.length+'/'+Object.keys(CODEX).length+')</p><div class="grid2">'+Object.keys(CODEX).map(k=>st.codex.includes(k)?`<div class="tile"><b>${CODEX[k][0]}</b><small>${CODEX[k][1]}</small></div>`:'<div class="tile lock"><b>???</b><small>아직 모른다</small></div>').join('')+'</div>'}
+
+let mailSel=0;
+function renderMail(){const av=mailAv(),v=$('v-mail');if(!av.length){v.innerHTML='<p>가로등 아래 돌 틈은 비어 있다.</p><p class="lead">가로등을 잘 살펴보면 무언가 있을지도.</p>';return}
+  if(!av.includes(mailSel))mailSel=av[av.length-1];const L=LET[mailSel];
+  if(!st.read.includes(mailSel)){st.read.push(mailSel);if(L.on)L.on();log('편지 「'+L.t+'」를 읽었다.');save()}
+  v.innerHTML='<div class="pill">'+av.map(i=>`<button data-i="${i}" aria-pressed="${i===mailSel}">${LET[i].t}${st.read.includes(i)?'':' ●'}</button>`).join('')+'</div><div class="letter">'+L.b()+'</div><label class="lbl" for="rp">답장 쓰기 <small style="color:var(--dim);font-weight:400">(선택)</small></label><textarea id="rp" rows="3" placeholder="가로등 숲의 누군가에게…"></textarea><div class="row"><button class="btn ghost sm" id="sendRp">답장 보내기</button></div><p class="note" id="rpNote">함께하기 방에 접속해 있으면 진행자에게 바로 전달돼요. 아니면 복사돼요.</p>';
+  $('rp').value=st.reply||'';$('rp').oninput=e=>{st.reply=e.target.value;save()};
+  $('sendRp').onclick=async()=>{const t=$('rp').value.trim();if(!t){$('rpNote').textContent='먼저 답장을 적어 주세요.';return}
+    if(net.on){net.send({t:'letter',name:st.name,of:L.t,text:t});feed('sysm','답장을 가로등 아래에 넣었다.');$('rpNote').textContent='진행자에게 전달했어요.'}
+    else{try{await navigator.clipboard.writeText('[답장 · '+L.t+'] '+st.name+'\n'+t);$('rpNote').textContent='복사했어요. 진행자에게 메신저로 보내 주세요.'}catch(e){$('rp').select();$('rpNote').textContent='선택된 글을 직접 복사해 주세요.'}}
+    title('penpal');save();hud()};hudDots()}
+$('v-mail').addEventListener('click',e=>{const b=e.target.closest('.pill button');if(b){mailSel=+b.dataset.i;renderMail()}});
+
+function renderTitles(){const all=Object.keys(TI).concat(st.custom.map(c=>c.k));
+  $('v-title').innerHTML='<p class="lead">얻은 칭호를 누르면 이름 아래에 달려요. ('+st.titles.length+'/'+all.length+')</p><div class="grid2">'+all.map(k=>{const own=st.titles.includes(k),c=st.custom.find(x=>x.k===k),d=TI[k]?TI[k][1]:c.d;
+    return `<button class="tt${st.eq===k?' eq':''}" data-k="${k}" ${own?'':'disabled'}><b>${own?esc(tName(k)):'???'}</b><small>${own?esc(d):'아직 얻지 못한 칭호'}</small></button>`}).join('')+'</div>';
+  $('v-title').onclick=e=>{const b=e.target.closest('.tt');if(!b||b.disabled)return;st.eq=b.dataset.k;save();hud();renderTitles();syncStatus()}}
+function renderLog(){$('v-log').innerHTML=st.log.length?'<ul class="logl">'+st.log.map(l=>`<li><time>${esc(l.t)}</time>${esc(l.m)}</li>`).join('')+'</ul>':'<p>아직 기록이 없다.</p>'}
+
+function renderHelp(){$('v-help').innerHTML=`<div class="help">
+<h3>이 게임은</h3><p>1940년 런던에서 피란 온 아이가 옷장을 지나 겨울의 나니아에 떨어지는 이야기예요. 혼자서는 제1장 모험을 즐기고, 함께하기 방에서는 진행자(GM)와 실시간으로 TRPG처럼 놀 수 있어요.</p>
+<h3>판정</h3><p>선택지 옆에 <span class="ck" style="padding:0 8px;border-radius:999px;background:#22332d;color:var(--gold)">민첩 12</span> 같은 표시가 있으면 주사위를 굴려요. 20면체 주사위 + 능력치(+특기면 3)가 목표 이상이면 성공. 20은 무조건 대성공, 1은 무조건 대실패예요.</p>
+<h3>능력치</h3><ul>${Object.keys(STATS).map(k=>'<li><b>'+STATS[k][0]+'</b> — '+STATS[k][1]+'</li>').join('')}</ul>
+<h3>체력과 체온</h3><p>체력이 0이 되면 쓰러져요. 체온은 이동할 때마다 떨어지고, 0이면 이동할 때 체력이 깎여요. 가로등 아래에서 쉬거나, 먹을 것과 따뜻한 차로 회복하세요. 쓰러져도 게임 오버는 없어요. 누군가 당신을 가로등까지 데려다 놓거든요.</p>
+<h3>시간</h3><p>하루는 새벽, 아침, 한낮, 해질녘, 밤으로 흘러요. 이동하거나 쉴 때 한 단계씩 지나가요. 밤길은 더 춥지만, 밤에만 만날 수 있는 것도 있을지 몰라요.</p>
+<h3>전투</h3><p>새총은 민첩 판정, 겁주기는 용기 판정이에요. 방어 자세를 취하면 다음 공격을 피하기 쉬워져요. 적의 공격 굴림이 내 방어(10+민첩)보다 낮으면 피해요.</p>
+<h3>성장</h3><p>판정할 때마다 경험치가 쌓여요(성공 15, 실패 5). 레벨이 오르면 체력이 늘고 능력치 포인트를 1개 받아요. 캐릭터 탭에서 올리세요.</p>
+<h3>함께하기</h3><p>한 명이 방을 만들고 방 코드를 알려 주면, 다른 한 명이 코드로 들어와요. 채팅, 주사위, 상태가 실시간으로 공유돼요. 진행자는 내레이션을 보내고, 판정을 요청하고, 직접 만든 칭호를 줄 수 있어요. 둘 다 접속해 있어야 해요.</p>
+<h3>배경음악</h3><p>왼쪽 아래 "배경음악"을 열고 유튜브 링크를 넣으면 반복 재생돼요. 함께하기 중이면 상대에게도 같은 음악을 틀 수 있어요.</p></div>`}
+
+/* ---------- 함께하기 (실시간) ---------- */
+let unreadParty=false,partyFeed=[],partner=null,role='adv',pendingReq=null;
+const net={on:false,conn:null,peer:null,bc:null,me:Math.random().toString(36).slice(2),
+  send(o){if(!this.on)return;o.from=this.me;try{if(this.bc)this.bc.postMessage(o);else if(this.conn&&this.conn.open)this.conn.send(o)}catch(e){}},
+  close(){try{this.conn&&this.conn.close();this.peer&&this.peer.destroy();this.bc&&this.bc.close()}catch(e){}this.on=false;this.conn=this.peer=this.bc=null;partner=null}};
+const myName=()=>GMODE?(localStorage.getItem('narnia-gm-name')||'진행자'):st.name;
+function myStatus(){return GMODE?{name:myName(),role:'gm'}:{name:st.name,role:'adv',lv:st.lv,hp:st.hp,max:hpMax(),warm:st.warm,ttl:st.eq?tName(st.eq):'',where:PL[st.loc][0],when:when(),s:st.s}}
+let syncT=null;function syncStatus(){if(!net.on)return;clearTimeout(syncT);syncT=setTimeout(()=>net.send({t:'status',who:myStatus()}),300)}
+function feed(type,x,mine){let h='';
+  if(type==='chat')h=`<div class="${x.ic?'':'ooc'}"><span class="n">${esc(x.name)}</span> ${x.ic?'「'+esc(x.text)+'」':'(잡담) '+esc(x.text)}</div>`;
+  else if(type==='roll')h=`<div class="roll${x.ok===false?' f':''}"><span class="n">${esc(x.name||myName())}</span> ${esc(x.label)} · ${x.d} + ${x.m} = ${x.tot}${x.dc?' (목표 '+x.dc+') '+(x.ok?'성공':'실패'):''}</div>`;
+  else if(type==='narr')h=`<div class="narr">${esc(x.text)}</div>`;
+  else if(type==='sysm')h=`<div class="sysm">${esc(x)}</div>`;
+  if(!h)return;if(type==='roll'&&!net.on&&mine)return;partyFeed.push(h);partyFeed=partyFeed.slice(-150);
+  const f=$('feed');if(f){f.insertAdjacentHTML('beforeend',h);f.scrollTop=f.scrollHeight}
+  if(!mine&&!$('v-party').classList.contains('on')){unreadParty=true;hudDots()}}
+function onMsg(o){if(!o||o.from===net.me)return;
+  if(o.t==='hello'||o.t==='status'){const first=!partner;partner=o.who;if(first){feed('sysm',o.who.name+' 님이 들어왔어요.');net.send({t:'status',who:myStatus()})}renderPartyList();return}
+  if(o.t==='chat')feed('chat',o);
+  if(o.t==='roll')feed('roll',o);
+  if(o.t==='narr'){feed('narr',o);note('진행자의 내레이션',o.text.slice(0,24)+(o.text.length>24?'…':''))}
+  if(o.t==='req'&&!GMODE){pendingReq=o;feed('sysm','진행자가 '+STATS[o.s][0]+' 판정을 요청했어요: '+o.label);note('판정 요청',o.label||STATS[o.s][0]);renderPartyReq()}
+  if(o.t==='title'&&!GMODE){const k='c'+Date.now();st.custom.push({k,n:o.n,d:o.d||'진행자에게 받은 칭호'});title(k);save();feed('sysm','진행자가 칭호 〈'+o.n+'〉을 주었어요.')}
+  if(o.t==='heal'&&!GMODE){heal(+o.hp||0);warm(+o.warm||0);save();hud();syncStatus();feed('sysm','진행자의 손길: 체력 +'+(o.hp||0)+', 체온 +'+(o.warm||0))}
+  if(o.t==='letter')feed('narr',{text:'[가로등 아래 답장 · '+o.of+'] '+o.name+': '+o.text});
+  if(o.t==='bgm'){feed('sysm','상대가 배경음악을 틀었어요.');$('ytUrl').value=o.url;ytPlay(o.url)}}
+function connected(){net.on=true;feed('sysm','연결됐어요!');net.send({t:'hello',who:myStatus()});renderParty()}
+function host(){const code=Math.random().toString(36).slice(2,7).toUpperCase();
+  if(location.hash.includes('local')){net.bc=new BroadcastChannel('narnia-'+code);net.bc.onmessage=e=>onMsg(e.data);net.on=true;net.code=code;feed('sysm','방을 만들었어요. 코드: '+code);renderParty();return}
+  if(!window.Peer){partyMsg('실시간 연결 기능을 불러오지 못했어요. GitHub 등에 올린 주소에서 열어 주세요.');return}
+  net.peer=new Peer('narnia-lamp-'+code);net.code=code;partyMsg('방을 여는 중…');
+  net.peer.on('open',()=>{partyMsg('방 코드 '+code+' · 상대에게 알려 주세요. 기다리는 중…');renderParty()});
+  net.peer.on('connection',c=>{net.conn=c;c.on('open',connected);c.on('data',onMsg);c.on('close',()=>{feed('sysm','상대가 나갔어요.');partner=null;renderPartyList()})});
+  net.peer.on('error',e=>partyMsg('연결 오류: '+e.type+'. 다시 시도해 주세요.'))}
+function join(code){code=code.trim().toUpperCase();if(!code)return;
+  if(location.hash.includes('local')){net.bc=new BroadcastChannel('narnia-'+code);net.bc.onmessage=e=>onMsg(e.data);net.code=code;connected();return}
+  if(!window.Peer){partyMsg('실시간 연결 기능을 불러오지 못했어요. GitHub 등에 올린 주소에서 열어 주세요.');return}
+  net.peer=new Peer();net.code=code;partyMsg('접속 중…');
+  net.peer.on('open',()=>{const c=net.peer.connect('narnia-lamp-'+code,{reliable:true});net.conn=c;c.on('open',connected);c.on('data',onMsg);c.on('close',()=>{feed('sysm','연결이 끊겼어요.');partner=null;renderPartyList()})});
+  net.peer.on('error',e=>partyMsg(e.type==='peer-unavailable'?'그 코드의 방이 없어요. 코드를 확인해 주세요.':'연결 오류: '+e.type))}
+let pmsg='';function partyMsg(t){pmsg=t;const e=$('pMsg');if(e)e.textContent=t}
+function renderPartyList(){const e=$('pList');if(!e)return;const me=myStatus(),row=w=>w.role==='gm'?`<div class="tile"><b>${esc(w.name)}</b><small>진행자(GM)</small></div>`:`<div class="tile"><b>${esc(w.name)}${w.ttl?' <small style="display:inline;color:var(--rose)">〈'+esc(w.ttl)+'〉</small>':''}</b><small>Lv.${w.lv} · 체력 ${w.hp}/${w.max} · 체온 ${w.warm} · ${esc(w.where)} · ${esc(w.when)}<br>힘 ${w.s.str} 민첩 ${w.s.agi} 지혜 ${w.s.wis} 용기 ${w.s.cou} 매력 ${w.s.cha}</small></div>`;
+  e.innerHTML=row(me)+(partner?row(partner):'<div class="tile lock"><b>빈자리</b><small>상대를 기다리는 중</small></div>')}
+function renderPartyReq(){const e=$('pReq');if(!e)return;if(!pendingReq||GMODE){e.innerHTML='';return}const q=pendingReq;
+  e.innerHTML=`<div class="req"><b>판정 요청 · ${esc(q.label||'')}</b><br><small>${STATS[q.s][0]}${q.dc?' · 목표 '+q.dc:''}</small><div class="row" style="justify-content:flex-start"><button class="btn sm" id="doReq">주사위 굴리기</button></div></div>`;
+  $('doReq').onclick=()=>{audio();sfx.dice();const r=roll(q.s,+q.dc||0,null,q.label||STATS[q.s][0]+' 판정');pendingReq=null;e.innerHTML=diceHTML(r);hud();syncStatus()}}
+function renderParty(){unreadParty=false;hudDots();const v=$('v-party');const statOpts=Object.keys(STATS).map(k=>`<option value="${k}">${STATS[k][0]}</option>`).join('');
+  v.innerHTML=`<h2>함께하기</h2><p class="lead">둘이 동시에 접속해서 채팅하고 주사위를 굴려요. 한 명이 방을 만들고, 다른 한 명이 코드로 들어오세요.</p>
+  ${net.on||net.peer?`<p><b>방 코드 ${esc(net.code||'')}</b> <button class="btn ghost sm" id="pLeave">나가기</button></p>`:`${GMODE?`<label class="lbl" for="gmName">진행자 이름</label><input type="text" id="gmName" maxlength="12" value="${esc(myName())}">`:''}<div class="row" style="justify-content:flex-start"><button class="btn sm" id="pHost">방 만들기</button></div><div class="chatrow"><input type="text" id="pCode" placeholder="받은 방 코드" maxlength="5" aria-label="방 코드"><button class="btn ghost sm" id="pJoin">들어가기</button></div>`}
+  <p class="lead" id="pMsg" style="margin-top:8px">${esc(pmsg)}</p>
+  <div class="party" id="pList"></div><div id="pReq"></div>
+  <div class="feed" id="feed" aria-live="polite">${partyFeed.join('')}</div>
+  <div class="chatrow"><input type="text" id="pText" placeholder="${GMODE?'진행자로 말하기':'캐릭터로 말하기'}" aria-label="메시지"><button class="btn sm" id="pSend">보내기</button></div>
+  <div class="row" style="justify-content:flex-start;margin-top:8px">${GMODE?'':`<label style="display:flex;gap:6px;align-items:center;font-size:14px;color:var(--dim)"><input type="checkbox" id="pOoc"> 잡담(캐릭터 밖)</label>`}
+   <select id="rStat" aria-label="굴릴 능력치" style="width:auto">${GMODE?'':statOpts}<option value="raw">맨 주사위</option></select><select id="rDie" aria-label="주사위" style="width:auto"><option>20</option><option>12</option><option>8</option><option>6</option><option>4</option></select><button class="btn ghost sm" id="pRoll">굴리기</button></div>
+  ${GMODE?`<div class="gmbox"><h3 style="margin-top:0">진행자 도구</h3>
+   <label class="lbl" for="gNarr">내레이션</label><textarea id="gNarr" rows="3" placeholder="눈보라가 거세진다. 멀리서 늑대 울음소리가…"></textarea><div class="row" style="justify-content:flex-start"><button class="btn sm" id="gSendN">내레이션 보내기</button></div>
+   <label class="lbl">판정 요청</label><div class="chatrow" style="grid-template-columns:1fr 1fr 5em auto"><input type="text" id="gLbl" placeholder="무엇을 하는지" aria-label="판정 이름"><select id="gStat" aria-label="능력치">${statOpts}</select><input type="number" id="gDc" value="12" min="1" max="30" aria-label="목표값"><button class="btn sm" id="gReq">요청</button></div>
+   <label class="lbl">칭호 주기</label><div class="chatrow" style="grid-template-columns:1fr 1fr auto"><input type="text" id="gTn" placeholder="칭호 이름" maxlength="16" aria-label="칭호 이름"><input type="text" id="gTd" placeholder="설명" maxlength="40" aria-label="칭호 설명"><button class="btn sm" id="gTitle">주기</button></div>
+   <label class="lbl">회복시키기</label><div class="row" style="justify-content:flex-start"><button class="btn ghost sm" data-h="5,0">체력 +5</button><button class="btn ghost sm" data-h="0,25">체온 +25</button><button class="btn ghost sm" data-h="99,100">모두 회복</button></div></div>`:''}`;
+  renderPartyList();renderPartyReq();const f=$('feed');f.scrollTop=f.scrollHeight;
+  const on=(id,fn)=>{const e=$(id);if(e)e.onclick=fn};
+  on('pHost',()=>{audio();if(GMODE&&$('gmName')){try{localStorage.setItem('narnia-gm-name',$('gmName').value.trim()||'진행자')}catch(e){}}host();renderParty()});
+  on('pJoin',()=>{audio();if(GMODE&&$('gmName')){try{localStorage.setItem('narnia-gm-name',$('gmName').value.trim()||'진행자')}catch(e){}}join($('pCode').value);renderParty()});
+  on('pLeave',()=>{net.close();pmsg='';feed('sysm','방에서 나왔어요.');renderParty()});
+  const sendChat=()=>{const t=$('pText').value.trim();if(!t)return;const ic=GMODE?true:!$('pOoc').checked;const m={t:'chat',name:myName(),text:t,ic};net.send(m);feed('chat',m,true);$('pText').value=''};
+  on('pSend',sendChat);$('pText').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();sendChat()}};
+  on('pRoll',()=>{audio();sfx.dice();const s=$('rStat').value,die=+$('rDie').value,d=R(die),m=s==='raw'||GMODE?0:mod(s,null);
+    const r={t:'roll',name:myName(),label:(s==='raw'?'':STATS[s][0]+' ')+'d'+die,d,m,tot:d+m};net.send(r);feed('roll',r,true);if(!net.on)feed('roll',r)});
+  on('gSendN',()=>{const t=$('gNarr').value.trim();if(!t)return;const m={t:'narr',text:t};net.send(m);feed('narr',m,true);$('gNarr').value=''});
+  on('gReq',()=>{const m={t:'req',s:$('gStat').value,dc:+$('gDc').value,label:$('gLbl').value.trim()||STATS[$('gStat').value][0]+' 판정'};net.send(m);feed('sysm','판정을 요청했어요: '+m.label+' (목표 '+m.dc+')',true)});
+  on('gTitle',()=>{const n=$('gTn').value.trim();if(!n)return;net.send({t:'title',n,d:$('gTd').value.trim()});feed('sysm','칭호 〈'+n+'〉을 주었어요.',true);$('gTn').value=$('gTd').value=''});
+  v.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{const [h,w]=b.dataset.h.split(',');net.send({t:'heal',hp:+h,warm:+w});feed('sysm','회복을 보냈어요.',true)})}
+
+/* ---------- 배경음악 (유튜브) ---------- */
+let yt=null,ytReady=false,ytWant=null;
+const ytId=u=>{u=String(u||'').trim();const m=u.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/);if(m)return m[1];return /^[\w-]{11}$/.test(u)?u:null};
+function ytLoad(){if(window.YT&&window.YT.Player){ytMake();return}if(ytLoad.started)return;ytLoad.started=true;
+  window.onYouTubeIframeAPIReady=ytMake;const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';
+  s.onerror=()=>{$('ytMsg').textContent='유튜브를 불러오지 못했어요. 이 미리보기 화면에서는 막혀 있고, GitHub에 올린 주소에서는 나와요.'};document.head.appendChild(s);
+  setTimeout(()=>{if(!ytReady&&!window.YT)$('ytMsg').textContent='유튜브를 불러오지 못했어요. 이 미리보기 화면에서는 막혀 있고, GitHub에 올린 주소에서는 나와요.'},6000)}
+function ytMake(){if(yt)return;yt=new YT.Player('yt',{width:200,height:113,playerVars:{playsinline:1,controls:1},events:{onReady:()=>{ytReady=true;yt.setVolume(+$('ytVol').value);if(ytWant)ytPlay(ytWant)},onStateChange:e=>{if(e.data===0){yt.seekTo(0);yt.playVideo()}}}})}
+function ytPlay(url){const id=ytId(url);if(!id){$('ytMsg').textContent='유튜브 링크를 확인해 주세요.';return}
+  try{localStorage.setItem('narnia-bgm',url)}catch(e){}ytWant=url;if(!ytReady){ytLoad();$('ytMsg').textContent='불러오는 중…';return}
+  yt.loadVideoById(id);yt.setVolume(+$('ytVol').value);$('ytMsg').textContent='재생 중. 끝나면 처음부터 다시 나와요.';$('musicSum').textContent='배경음악 ♪'}
+$('ytPlay').onclick=()=>ytPlay($('ytUrl').value);
+$('ytStop').onclick=()=>{if(yt&&ytReady)yt.pauseVideo();$('musicSum').textContent='배경음악 ▸'};
+$('ytVol').oninput=e=>{if(yt&&ytReady)yt.setVolume(+e.target.value)};
+$('ytShare').onclick=()=>{const u=$('ytUrl').value.trim();if(!net.on){$('ytMsg').textContent='함께하기 방에 연결된 뒤에 쓸 수 있어요.';return}if(!ytId(u))return;net.send({t:'bgm',url:u});$('ytMsg').textContent='상대에게도 틀었어요.'};
+try{$('ytUrl').value=localStorage.getItem('narnia-bgm')||''}catch(e){}
+
+/* ---------- 안내 ---------- */
+const GUIDE=[['어서 와요','이 게임은 TRPG처럼 주사위를 굴리며 진행하는 텍스트 RPG예요. 위쪽 메뉴를 옆으로 넘기면 캐릭터, 가방, 퀘스트, 지도, 도감, 편지, 칭호가 있어요.'],['판정','선택지 옆에 "민첩 12" 같은 표시가 있으면 주사위를 굴려요. 20면체 주사위 + 능력치가 12 이상이면 성공이에요. 특기에 맞으면 +3을 더 받아요.'],['체력과 체온','이동할수록 몸이 식어요. 가로등 아래서 쉬거나, 먹을 것으로 회복하세요. 쓰러져도 괜찮아요. 누군가 당신을 지켜보고 있거든요.'],['목표','숲 곳곳에서 소문 세 조각을 모아 오소리 할멈의 굴을 찾아가세요. 막히면 도움말 탭을 열어 보세요.']];
+let gi=0;const guide=()=>{gi=0;$('guide').classList.add('on');gShow()};
+const gShow=()=>{$('gT').textContent=GUIDE[gi][0];$('gB').innerHTML='<p>'+GUIDE[gi][1]+'</p><p class="lead">'+(gi+1)+' / '+GUIDE.length+'</p>';$('gNext').textContent=gi===GUIDE.length-1?'시작하기':'다음'};
+$('gNext').onclick=()=>{gi++;if(gi>=GUIDE.length){$('guide').classList.remove('on');return}gShow()};
+$('gSkip').onclick=()=>$('guide').classList.remove('on');
+
+/* ---------- 엔딩 ---------- */
+function ending(){title('guest');advance(2);save();$('endM').classList.add('on');$('bells').innerHTML='';$('bow').classList.remove('show');sfx.jingle();setTimeout(sfx.jingle,1900);
+  ['멀리서 방울 소리가 들려온다.','썰매다. 마녀의 썰매일까, 아니면—'].forEach((l,i)=>setTimeout(()=>$('bells').insertAdjacentHTML('beforeend','<p style="margin:0 0 .3em">'+esc(l)+'</p>'),still?0:i*1400));
+  setTimeout(()=>$('bow').classList.add('show'),still?0:3400);net.send({t:'narr',text:st.name+' 님이 제1장을 마쳤어요.'})}
+$('endClose').onclick=()=>{$('endM').classList.remove('on');st.loc='badger';setArt('badger');go('badger')};
+
+/* ---------- 프롤로그 ---------- */
+const LINES=['1940년 겨울, 런던.','밤마다 사이렌이 울렸고, 아이들은 하나둘 기차에 실려 도시를 떠났다.','당신도 그중 하나였다. 목에 이름표를 걸고, 작은 가방 하나를 꼭 쥔 채로.','맡겨진 곳은 시골의 오래된 저택. 비가 그치지 않던 어느 오후, 빈 방의 커다란 옷장 안으로 들어갔다.','털외투의 부드러운 감촉. 그리고 발밑에서 무언가 바스락거렸다.','<span class="big">눈이었다.</span>'];
+let li=0,typing=null;const story=$('story');
+const typeLine=()=>{const html=LINES[li],plain=html.replace(/<[^>]+>/g,'');if(li===5){dens=160;$('glow').setAttribute('opacity',.9)}
+  if(still){story.innerHTML='<p>'+html+'</p>';return}let i=0;clearInterval(typing);
+  typing=setInterval(()=>{i+=2;story.innerHTML='<p>'+(i>=plain.length?html:esc(plain.slice(0,i)))+'<span class="cursor">▍</span></p>';if(i>=plain.length){clearInterval(typing);typing=null}},30)};
+const next=()=>{if(typing){clearInterval(typing);typing=null;story.innerHTML='<p>'+LINES[li]+'</p>';return}li++;if(li<LINES.length)typeLine();else toMake()};
+const toMake=()=>{clearInterval(typing);dens=50;show('p-make');buildMake()};
+story.addEventListener('click',next);story.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();next()}});
+$('skipBtn').onclick=toMake;
+
+/* ---------- 캐릭터 만들기 ---------- */
+const pk={bg:null,skill:null,keep:null,s:{str:0,agi:0,wis:0,cou:0,cha:0}};const POOL=6;
+function buildMake(){const opt=(el,obj,key)=>{$(el).innerHTML=Object.keys(obj).map(k=>`<button class="opt" data-k="${k}" aria-pressed="${pk[key]===k}"><b>${obj[k][0]}${key==='bg'?' · '+STATS[obj[k][1]][0]+' +1':''}</b><small>${key==='bg'?obj[k][2]:obj[k][1]}</small></button>`).join('');
+    $(el).onclick=e=>{const b=e.target.closest('.opt');if(!b)return;pk[key]=b.dataset.k;buildMake()}};
+  opt('bgs',BGS,'bg');opt('skills',SKILLS,'skill');opt('keeps',KEEPS,'keep');
+  const used=Object.values(pk.s).reduce((a,b)=>a+b,0);$('ptLeft').textContent='남은 포인트 '+(POOL-used)+' · 한 능력치 최대 3';
+  $('pts').innerHTML=Object.keys(STATS).map(k=>{const bonus=pk.bg&&BGS[pk.bg][1]===k?1:0;return `<div class="pt"><b>${STATS[k][0]}</b><small>${STATS[k][1]}</small><div class="step"><button data-k="${k}" data-d="-1" ${pk.s[k]<=0?'disabled':''} aria-label="${STATS[k][0]} 내리기">−</button><output>${pk.s[k]+bonus}</output><button data-k="${k}" data-d="1" ${pk.s[k]>=3||used>=POOL?'disabled':''} aria-label="${STATS[k][0]} 올리기">+</button></div></div>`}).join('')+`<p class="lead" style="margin:4px 0 0">체력 ${8+(pk.s.str+(pk.bg&&BGS[pk.bg][1]==='str'?1:0))*2} · 방어 ${10+pk.s.agi+(pk.bg&&BGS[pk.bg][1]==='agi'?1:0)}</p>`;
+  $('pts').onclick=e=>{const b=e.target.closest('button[data-k]');if(!b||b.disabled)return;pk.s[b.dataset.k]+=+b.dataset.d;buildMake()}}
+$('makeBtn').onclick=()=>{const n=$('nm').value.trim(),used=Object.values(pk.s).reduce((a,b)=>a+b,0);
+  if(!n)return $('err').textContent='이름을 적어 주세요.';if(!pk.bg||!pk.skill||!pk.keep)return $('err').textContent='배경, 특기, 소중한 물건을 하나씩 골라 주세요.';
+  if(used<POOL)return $('err').textContent='능력치 포인트가 '+(POOL-used)+'개 남았어요.';
+  const s={...pk.s};s[BGS[pk.bg][1]]++;
+  st={name:n,age:+$('age').value,bg:pk.bg,skill:pk.skill,keep:pk.keep,s,lv:1,xp:0,pts:0,hp:0,warm:85,day:1,ph:3,inv:{sling:1,bread:2},f:{},titles:[],custom:[],eq:null,codex:[],log:[],read:[],frag:[],loc:'lamp',sc:'lamp_first',travel:null,fight:null,reply:''};
+  st.hp=hpMax();log('옷장을 지나 나니아에 도착했다.');title('wardrobe');enterGame(true)};
+
+function enterGame(first){GMODE=false;show('p-game');$('hud').style.display='';buildTabs();setArt(st.travel?null:st.fight?'wolf':st.loc);dens=40;hud();
+  if(st.travel)tab('scene');else if(st.fight){tab('scene');renderFight()}else go(st.sc==='lamp_first'?'lamp_first':st.loc);if(first)setTimeout(guide,400)}
+function enterGM(){GMODE=true;show('p-game');$('hud').style.display='none';buildTabs();setArt('lamp');tab('party')}
+
+/* ---------- 시작 ---------- */
+setArt('lamp');
+if(st&&st.name){$('startBtn').textContent='이어서 하기 · '+st.name;$('returnNote').innerHTML=esc(st.name)+' · Lv.'+st.lv+' · '+esc(when())+' <button class="btn ghost sm" id="newBtn" style="margin-left:6px">새로 시작</button>';
+  $('newBtn').onclick=e=>{if(e.target.dataset.sure){try{localStorage.removeItem(KEY)}catch(x){}location.reload();return}e.target.dataset.sure=1;e.target.textContent='기록이 지워져요. 한 번 더 누르면 새로 시작'}}
+$('startBtn').onclick=()=>{audio();if(st&&st.name){enterGame();return}li=0;show('p-story');typeLine();story.focus()};
+$('gmBtn').onclick=()=>{audio();enterGM()};
+window.__game={get st(){return st}};
+});
+</script>
+</body>
+</html>
